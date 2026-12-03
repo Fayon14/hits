@@ -1,0 +1,87 @@
+
+ ⛅️ wrangler 3.114.17 (update available 4.171.0)
+------------------------------------------------
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mThe version of Wrangler you are using is now out-of-date.[0m
+
+  Please update to the latest version to prevent critical errors.
+  Run `npm install --save-dev wrangler@4` to update to the latest version.
+  After installation, run Wrangler with `npx wrangler`.
+
+
+Your Worker and resources are simulated locally via Miniflare. For more information, see: https://developers.cloudflare.com/workers/testing/local-development.
+
+Your worker has access to the following bindings:
+- Durable Objects:
+  - STORE: Store
+- KV Namespaces:
+  - KV: 3a7ff02c87144be396446936eab93802 [simulated locally]
+[wrangler:inf] Ready on http://localhost:8788
+⎔ Starting local server...
+[wrangler:inf] GET /health 200 OK (14ms)
+[wrangler:inf] GET / 200 OK (35ms)
+[wrangler:inf] GET /health 200 OK (16ms)
+[wrangler:inf] POST /api/login 404 Not Found (18ms)
+[wrangler:inf] GET / 200 OK (36ms)
+[wrangler:inf] GET /health 200 OK (8ms)
+[wrangler:inf] POST /api/register 200 OK (26ms)
+[wrangler:inf] GET /api/me 200 OK (13ms)
+[wrangler:inf] GET /api/cards 200 OK (62ms)
+[wrangler:inf] GET /api/econ 200 OK (118ms)
+[wrangler:inf] GET /api/trades 200 OK (116ms)
+[wrangler:inf] GET /api/econ 200 OK (13ms)
+[wrangler:inf] GET /api/econ 200 OK (15ms)
+[wrangler:inf] POST /api/pack 200 OK (13ms)
+⎔ Reloading local server...
+⎔ Reloading local server...
+⎔ Reloading local server...
+⎔ Reloading local server...
+⎔ Reloading local server...
+[wrangler:inf] GET /health 200 OK (12ms)
+[wrangler:inf] GET / 200 OK (93ms)
+[wrangler:inf] GET /health 200 OK (19ms)
+[wrangler:inf] POST /api/register 200 OK (38ms)
+[wrangler:inf] GET /api/me 200 OK (15ms)
+[wrangler:inf] GET /api/cards 200 OK (67ms)
+[wrangler:inf] GET /api/econ 200 OK (123ms)
+[wrangler:inf] GET /api/trades 200 OK (123ms)
+[wrangler:inf] GET /api/econ 200 OK (25ms)
+[wrangler:inf] GET /api/econ 200 OK (45ms)
+[wrangler:inf] POST /api/pack 200 OK (14ms)
+[wrangler:inf] GET / 200 OK (52ms)
+[wrangler:inf] GET / 200 OK (27ms)
+[wrangler:inf] GET /health 200 OK (7ms)
+[wrangler:inf] POST /api/register 200 OK (29ms)
+[wrangler:inf] GET /api/me 200 OK (51ms)
+[wrangler:inf] GET /api/cards 200 OK (25ms)
+[wrangler:inf] GET /api/econ 200 OK (43ms)
+[wrangler:inf] GET /api/trades 200 OK (68ms)
+[wrangler:inf] GET /api/econ 200 OK (17ms)
+[wrangler:inf] GET /api/econ 200 OK (48ms)
+[wrangler:inf] POST /api/pack 200 OK (11ms)
+⎔ Reloading local server...
+[wrangler:inf] GET / 200 OK (48ms)
+[wrangler:inf] GET /health 200 OK (10ms)
+[wrangler:inf] POST /api/register 200 OK (23ms)
+[wrangler:inf] GET /api/me 200 OK (19ms)
+[wrangler:inf] GET /api/cards 200 OK (52ms)
+[wrangler:inf] GET /api/trades 200 OK (112ms)
+[wrangler:inf] GET /api/econ 200 OK (122ms)
+[wrangler:inf] GET /api/econ 200 OK (15ms)
+[wrangler:inf] GET /api/econ 200 OK (20ms)
+[wrangler:inf] POST /api/pack 200 OK (13ms)
+[wrangler:inf] POST /api/register 200 OK (23ms)
+[wrangler:inf] GET /api/me 200 OK (6ms)
+[wrangler:inf] POST /api/pack 401 Unauthorized (8ms)
+[wrangler:inf] GET /api/me 200 OK (9ms)
+[wrangler:inf] GET /api/econ 200 OK (10ms)
+[wrangler:inf] POST /api/register 200 OK (11ms)
+[wrangler:inf] POST /api/pack 200 OK (11ms)
+[wrangler:inf] POST /api/pack 400 Bad Request (7ms)
+[wrangler:inf] POST /api/register 200 OK (10ms)
+[wrangler:inf] POST /api/pack 200 OK (12ms)
+[wrangler:inf] GET /api/me 200 OK (8ms)
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mUncaught TypeError: Can't read from request stream after response has been sent. [0m
+
+
+[wrangler:inf] POST /api/pack 400 Bad Request (13ms)

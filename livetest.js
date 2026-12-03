@@ -1,0 +1,35 @@
+const puppeteer=require('puppeteer-core');const chromium=require('@sparticuz/chromium');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const browser=await puppeteer.launch({executablePath:await chromium.executablePath(),args:chromium.args.concat(['--window-size=430,900'])});
+ const page=await browser.newPage();await page.setViewport({width:430,height:900});
+ const errs=[];page.on('pageerror',e=>errs.push('PAGEERR: '+e.message));
+ page.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE: '+m.text())});
+ await page.goto('https://hits.fayon14.workers.dev',{waitUntil:'networkidle2'});
+ await sleep(600);
+ await page.type('#un','fotest');await page.type('#pw','fotest-secret-1');
+ await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>/LOG IN/i.test(b.textContent.trim()));if(b)b.click()});
+ await sleep(2500);
+ const stat=await page.evaluate(()=>[...document.querySelectorAll('.statline span')].map(s=>s.textContent).join(' | '));
+ console.log('statline:',stat);
+ const nav=await page.evaluate(()=>[...document.querySelectorAll('nav button, nav a, #nav button')].map(b=>b.textContent.trim()).join(' , '));
+ console.log('nav:',nav);
+ const admin=await page.evaluate(()=>document.body.textContent.includes('Admin Desk'));
+ console.log('admin desk visible for normal user:',admin);
+ // buy + rip a pack on LIVE
+ await page.evaluate(()=>{const b=document.querySelector('#buypack');if(b)b.click()});
+ await sleep(400);
+ const has=await page.evaluate(()=>!!document.querySelector('#pk'));
+ console.log('pack on screen:',has);
+ await page.screenshot({path:'live1_pack.png'});
+ await page.evaluate(()=>{const pk=document.querySelector('#pk');if(pk){pk.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));pk.dispatchEvent(new PointerEvent('click',{bubbles:true}))}});
+ await sleep(1800);await page.screenshot({path:'live2_fan.png'});
+ const n=await page.evaluate(()=>document.querySelectorAll('#fan .fc').length);
+ console.log('fan cards:',n);
+ await page.evaluate(()=>{document.querySelectorAll('#fan .fc:not(.flipped)').forEach(el=>el.dispatchEvent(new PointerEvent('click',{bubbles:true})))});
+ await sleep(1500);await page.screenshot({path:'live3_flipped.png'});
+ const stat2=await page.evaluate(()=>[...document.querySelectorAll('.statline span')].map(s=>s.textContent).join(' | '));
+ console.log('statline after pack:',stat2);
+ console.log('errors:',JSON.stringify(errs.slice(0,8)));
+ await browser.close();
+})().catch(e=>{console.error('FATAL',e.message);process.exit(1)});
