@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale-1">
+<title>HITS · rip packs. grade dupes. duel friends.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --paper:#F3EEE3;--paper2:#EAE0CE;--ink:#1E1B16;--red:#C94F38;--teal:#3E8E8B;--mustard:#D9A441;--gold:#B98A2F;
+ --edge:rgba(30,27,22,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:'Space Mono',ui-monospace,monospace;font-size:15px;line-height:1.45;overflow-x:hidden}
+/* paper grain over everything */
+body::before{content:"";position:fixed;inset:0;z-index:3000;pointer-events:none;opacity:.38;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='260' height='260' filter='url(%23n)' opacity='.55'/></svg>")}
+h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;text-transform:uppercase;line-height:1.05}
+.pen{font-family:Caveat,serif;font-size:1.25em}
+a{color:inherit}
+button{font-family:inherit}
+::selection{background:var(--mustard);color:var(--ink)}
+#app{min-height:100%;padding:14px 14px 92px;max-width:1020px;margin:0 auto}
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.top .logo{font-family:Anton;font-size:30px;letter-spacing:.06em;line-height:1;cursor:pointer;user-select:none}
+.top .logo i{font-style:normal;color:var(--red)}
+.top .sp{flex:1}
+.tag{position:relative;background:var(--mustard);border:2px solid var(--ink);padding:6px 14px 6px 20px;font-weight:700;font-size:14px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg);cursor:default}
+.tag::before{content:"";position:absolute;left:7px;top:50%;width:6px;height:6px;background:var(--paper);border:2px solid var(--ink);border-radius:50%;transform:translateY(-50%)}
+.gearbtn{border:2px solid var(--ink);background:var(--paper);width:38px;height:38px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.gearbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+/* ---------- buttons ---------- */
+.btn{display:inline-block;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:10px 16px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;box-shadow:4px 4px 0 var(--ink);cursor:pointer;user-select:none;transition:transform .06s,box-shadow .06s}
+.btn:hover{background:var(--paper2)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.red{background:var(--red);color:var(--paper)}
+.btn.red:hover{filter:brightness(1.06)}
+.btn.teal{background:var(--teal);color:var(--paper)}
+.btn.small{padding:6px 10px;font-size:11px;box-shadow:3px 3px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnlink{display:inline-block;text-decoration:none}
+/* ---------- bottom nav: card box dividers ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:var(--ink);border-top:5px solid var(--mustard);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;background:none;border:0;color:var(--paper);font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:11px 2px 13px;opacity:.5;cursor:pointer;position:relative}
+#nav button.on{opacity:1}
+#nav button.on::before{content:"";position:absolute;top:-5px;left:0;right:0;height:5px;background:var(--red)}
+#nav button .lab{display:block;font-size:10.5px}
+#nav .soon{position:absolute;top:4px;right:8px;font-size:8px;background:var(--red);color:var(--paper);padding:1px 4px;transform:rotate(8deg)}
+/* ---------- views ---------- */
+.view{display:none;animation:slidein .18s ease-out}
+.view.on{display:block}
+@keyframes slidein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.h2row{display:flex;align-items:baseline;gap:10px;margin:6px 0 12px}
+.h2row h2{font-size:26px}
+.h2row .pen{color:var(--red);transform:rotate(-2deg)}
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;z-index:500;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;box-shadow:4px 4px 0 rgba(30,27,22,.3)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:18px}
+#modal.on{display:flex}
+#modal .veil{position:absolute;inset:0;background:rgba(30,27,22,.55)}
+#modal .box{position:relative;background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 rgba(30,27,22,.35);max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:18px;animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+#modal .box h3{font-size:22px;margin-bottom:10px}
+#modal .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:2px solid var(--ink);background:var(--paper);font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+/* ---------- CARDS ---------- */
+.card{position:relative;width:var(--cw,168px);aspect-ratio:5/7;background:#EFE6D4;border:2px solid var(--ink);border-radius:9px;box-shadow:4px 5px 0 rgba(30,27,22,.28);overflow:hidden;user-select:none;flex:none}
+.card .art{position:absolute;inset:0}
+.card .art svg{display:block;width:100%;height:100%}
+.cplate{position:absolute;left:0;right:0;bottom:0;background:rgba(243,238,227,.95);border-top:2px solid var(--ink);padding:3px 7px 4px;min-height:34px}
+.card .cname.sn{font-size:10px;letter-spacing:.01em}
+.card .cname{font-family:Anton;font-size:12px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+.card .ckw{font-size:7.5px;line-height:1.2;color:var(--ink);opacity:.85;max-height:19px;overflow:hidden}
+.card .cstats{position:absolute;right:5px;top:-10px;font-size:11px;font-weight:700;background:var(--ink);color:var(--paper);padding:1px 7px;border-radius:4px;box-shadow:1px 1px 0 rgba(30,27,22,.5)}
+.card .cserial{position:absolute;right:7px;bottom:3px;font-size:7px;font-weight:700;letter-spacing:.03em;opacity:.75}
+.card .ccost{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--paper);border:2px solid var(--ink);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 rgba(30,27,22,.4)}
+.card .cfin{position:absolute;right:6px;top:6px;font-size:8px;font-weight:700;padding:2px 5px;border:1.5px solid var(--ink);background:var(--paper);transform:rotate(3deg)}
+.card .cgrade{position:absolute;left:50%;transform:translateX(-50%) rotate(-6deg);top:34%;font-family:Anton;font-size:15px;color:var(--red);border:2px solid var(--red);padding:1px 7px;opacity:.92;pointer-events:none}
+/* finishes */
+.card.f-FOIL{box-shadow:4px 5px 0 rgba(62,142,139,.45)}
+.card.f-FOIL::after,.card.f-HOLO::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 60%);background-size:250% 250%;animation:sheen 3.2s linear infinite}
+.card.f-HOLO::after{background:conic-gradient(from 0deg,rgba(255,0,128,.5),rgba(255,200,0,.5),rgba(0,255,170,.5),rgba(60,120,255,.5),rgba(255,0,128,.5));background-size:300% 300%;animation:sheen 5s linear infinite;opacity:.5}
+@keyframes sheen{0%{background-position:0% 0%}100%{background-position:300% 300%}}
+.card.f-LIM{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),4px 5px 0 rgba(185,138,47,.4)}
+.card.f-LIM .cfin{background:var(--gold);color:var(--ink)}
+.card.f-FOIL .cfin{background:var(--teal);color:var(--paper)}
+.card.f-HOLO .cfin{background:var(--red);color:var(--paper)}
+/* big card in detail view */
+.card.big{--cw:280px}
+.card.mini{--cw:112px}
+/* ---------- counter / shop ---------- */
+.shelf{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
+.shopcard{position:relative;border:2.5px solid var(--ink);background:var(--paper2);box-shadow:6px 6px 0 rgba(30,27,22,.25);padding:14px;width:250px;display:flex;flex-direction:column;gap:8px}
+.shopcard h4{font-family:Anton;font-size:19px;text-transform:uppercase}
+.shopcard .pic{height:150px;display:flex;align-items:center;justify-content:center}
+.price{position:absolute;top:-12px;right:-14px;background:var(--red);color:var(--paper);font-weight:700;padding:4px 10px;border:2px solid var(--ink);transform:rotate(6deg);box-shadow:3px 3px 0 rgba(30,27,22,.4)}
+.pkg{width:250px;border:2.5px dashed var(--ink);background:repeating-linear-gradient(45deg,#D9CBAF 0 14px,#D2C3A4 14px 28px);padding:16px;box-shadow:6px 6px 0 rgba(30,27,22,.25);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.statline{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;margin:10px 0 14px}
+.statline span{background:var(--paper2);border:2px solid var(--ink);padding:4px 10px;box-shadow:2px 2px 0 rgba(30,27,22,.2)}
+.odds{font-size:12px}
+/* ---------- binder ---------- */
+.binder{background:repeating-linear-gradient(0deg,#3a352c 0 2px,#463f33 2px 34px);border:3px solid var(--ink);border-radius:8px;padding:16px 10px 12px 34px;box-shadow:inset 0 0 0 4px #2e291f,6px 6px 0 rgba(30,27,22,.3);position:relative}
+.binder::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:6px;background:var(--ink);border-radius:3px}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}
+.pocket{width:100%;max-width:180px;aspect-ratio:5/7;background:rgba(255,255,255,.06);border:1px dashed rgba(243,238,227,.25);border-radius:9px;display:flex;align-items:center;justify-content:center;position:relative}
+.pocket .hunt{position:absolute;top:-8px;right:-6px;z-index:5;font-family:Caveat;font-size:22px;color:var(--mustard);transform:rotate(8deg);pointer-events:none}
+.pgnav{display:flex;align-items:center;gap:12px;justify-content:center;margin:14px 0 4px;font-size:12px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:2px solid var(--ink);background:var(--paper);padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+.chip.on{background:var(--ink);color:var(--paper)}
+.chip.fm.on{background:#8C5A2B}.chip.bs.on{background:#4A6B8A}.chip.ac.on{background:#7A3E8A}.chip.di.on{background:#8A3E4A}
+/* ---------- deck ---------- */
+.deckrow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.slot{aspect-ratio:5/7;border:2px dashed var(--ink);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(30,27,22,.4);cursor:pointer;background:rgba(255,255,255,.25)}
+.slot.filled{border-style:solid;padding:2px}
+.slot.filled .card{--cw:100%;box-shadow:2px 3px 0 rgba(30,27,22,.3)}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+/* ---------- rip overlay ---------- */
+#rip{position:fixed;inset:0;z-index:800;background:rgba(30,27,22,.78);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px}
+#rip.on{display:flex}
+.ripstage{position:relative;width:min(88vw,340px);height:min(60vh,420px);display:flex;align-items:center;justify-content:center}
+.packwrap{position:relative;width:230px;height:300px;cursor:pointer;transition:transform .15s}
+.packwrap:hover{transform:scale(1.03)}
+.packwrap .body{position:absolute;inset:0;border:2px solid var(--ink);background:linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F);box-shadow:6px 6px 0 rgba(0,0,0,.4)}
+.packwrap .body::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 3px,transparent 3px 9px);mix-blend-mode:overlay}
+.packwrap .top{position:absolute;left:-4px;right:-4px;top:-10px;height:16px;background:repeating-linear-gradient(90deg,#8E3320 0 8px,#B9482F 8px 16px);border:2px solid var(--ink)}
+.packwrap .brand{position:absolute;top:34px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:34px;letter-spacing:.08em;text-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.packwrap .sub{position:absolute;top:76px;left:0;right:0;text-align:center;color:var(--mustard);font-weight:700;font-size:11px;letter-spacing:.3em}
+.packwrap .sticker{position:absolute;bottom:26px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--mustard);border:2px solid var(--ink);padding:3px 10px;font-weight:700;font-size:11px}
+.riphint{color:var(--paper);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.tearline{position:absolute;left:0;right:0;top:44px;height:2px;background:var(--paper);opacity:.7}
+.rip .half{transition:transform .5s cubic-bezier(.3,.9,.3,1),opacity .5s}
+.packwrap.ripped .half.top{transform:translate(-30px,-140px) rotate(-24deg);opacity:0}
+.packwrap.ripped .half.bot{transform:translate(26px,150px) rotate(14deg);opacity:0}
+.fan{position:relative;width:100%;height:100%}
+.fan .fc{position:absolute;left:50%;top:50%;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.fan .fc .card{--cw:158px;cursor:pointer}
+.flipped .fc .card{animation:flipin .4s ease-out}
+@keyframes flipin{0%{transform:rotateY(90deg) scale(.8)}100%{transform:none}}
+.cardback{width:190px;aspect-ratio:5/7;border-radius:9px;border:2px solid var(--ink);background:
+ radial-gradient(circle at 50% 42%,var(--red) 9%,transparent 10%),
+ repeating-conic-gradient(from 0deg at 50% 42%,var(--paper) 0deg 6deg,#E3D5BB 6deg 12deg);
+ box-shadow:4px 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.stamp{position:absolute;left:50%;top:12%;transform:translateX(-50%) rotate(-14deg) scale(1);font-family:Anton;font-size:30px;color:var(--red);border:4px solid var(--red);padding:2px 14px;letter-spacing:.1em;background:rgba(243,238,227,.85);z-index:5;animation:stampin .3s cubic-bezier(.2,2,.4,1)}
+@keyframes stampin{0%{transform:translateX(-50%) rotate(-14deg) scale(2.4);opacity:0}100%{transform:translateX(-50%) rotate(-14deg) scale(1);opacity:1}}
+.confetti{position:fixed;width:8px;height:14px;z-index:900;pointer-events:none}
+/* ---------- trades / duel / misc ---------- */
+.trow{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);background:var(--paper2);padding:10px 12px;margin-bottom:10px;box-shadow:3px 3px 0 rgba(30,27,22,.2);flex-wrap:wrap}
+.trow .who{font-weight:700}
+.mat{position:relative;border:3px solid var(--ink);border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#4E7A46 0%,#3B5F36 70%);height:300px;display:flex;align-items:center;justify-content:center;box-shadow:6px 6px 0 rgba(30,27,22,.3);overflow:hidden}
+.mat::before{content:"HITS";position:absolute;font-family:Anton;font-size:120px;color:rgba(0,0,0,.12);letter-spacing:.1em}
+.notice{border:2px dashed var(--ink);background:var(--paper2);padding:14px;font-size:13px}
+input.inp,select.inp{width:100%;border:2px solid var(--ink);background:#fff;padding:10px 12px;font:700 14px 'Space Mono';box-shadow:inset 2px 2px 0 rgba(30,27,22,.08)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.small{font-size:12px}.dim{opacity:.7}
+code.k{background:var(--ink);color:var(--mustard);padding:2px 7px;font-size:13px;letter-spacing:.1em}
+details{border:2px solid var(--ink);background:var(--paper2);padding:10px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:640px){.deckrow{grid-template-columns:repeat(4,1fr)}.card{--cw:126px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" hidden></nav>
+<div id="modal"><div class="veil"></div><div class="box"></div></div>
+<div id="rip"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ============ HITS · the pack game · client ============ */
+const API='https://hits.fayon14.workers.dev';
+const FAC={FM:{n:'Flea Market',c:'#8C5A2B'},BS:{n:'Board Shop',c:'#4A6B8A'},AC:{n:'Arcade',c:'#7A3E8A'},DI:{n:'Drive-In',c:'#8A3E4A'}};
+const FINS=['BASE','FOIL','HOLO','LIM'];
+const FINLBL={BASE:'BASE',FOIL:'FOIL',HOLO:'HOLO',LIM:'LIMITED'};
+const FINMAX={BASE:999,FOIL:250,HOLO:100,LIM:50};
+const PACKCOST=100,MAILPAY=75,DECKSIZE=12;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'\u00A2'+n.toLocaleString('en-US');
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function todayUTC(){return new Date().toISOString().slice(0,10)}
+function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2400)}
+const memStore={};
+const Store={ok:(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}})(),
+ get(k){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return memStore[k]!==undefined?memStore[k]:null},
+ set(k,v){memStore[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---- state ---- */
+const S={auth:null,me:null,cards:[],byId:{},col:{cards:[],deck:[]},view:'counter',fa:'ALL',fin:'ALL',page:0,deckDraft:null,ripping:false};
+/* ---- api ---- */
+async function api(path,method,body){
+ const o={method:method||'GET',headers:{}};
+ if(S.auth&&S.auth.token)o.headers['Authorization']='Bearer '+S.auth.token;
+ if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+ let r;try{r=await fetch(API+path,o)}catch(e){toast('No connection. Reopen when you have internet.');throw e}
+ if(r.status===401){logout(true);throw new Error('session expired')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||('error '+r.status));
+ return j;
+}
+function logout(silent){S.auth=null;Store.set('hits_auth',null);S.me=null;S.col={cards:[],deck:[]};renderNav();show('title');if(!silent)toast('Signed out. Your binder is safe on the server.')}
+/* ---- hashing for the secret (login screen only) ---- */
+async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* ---- card DOM ---- */
+function cardEl(inst,def,opts){
+ opts=opts||{};
+ const d=document.createElement('div');
+ d.className='card f-'+inst.f+(opts.big?' big':'')+(opts.mini?' mini':'');
+ if(opts.tilt)d.style.setProperty('--r',((Math.random()*6-3).toFixed(1))+'deg'),d.style.transform='rotate('+d.style.getPropertyValue('--r')+')';
+ d.innerHTML='<div class="art">'+cardArt(def,inst,opts)+'</div>'
+  +'<div class="cplate"><div class="cname'+(def.n.length>15?' sn':'')+'">'+esc(def.n)+'</div><div class="ckw">'+esc(def.ab)+'</div>'
+  +'<div class="cstats">'+(def.a+(inst.g||0))+'<span style="opacity:.6">/</span>'+(def.h+(inst.g||0))+'</div>'
+  +'<div class="cserial">#'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</div></div>'
+  +'<div class="ccost">'+def.c+'</div>'
+  +(inst.f!=='BASE'?'<div class="cfin">'+FINLBL[inst.f]+'</div>':'')
+  +(inst.g?'<div class="cgrade">PSA '+(8.5+inst.g*0.5).toFixed(1)+'</div>':'');
+ if(opts.tap)d.addEventListener('click',opts.tap);
+ return d;
+}
+function ownedCount(cid){return S.col.cards.filter(c=>c.i===cid).length}
+function dupeCount(inst){return S.col.cards.filter(c=>c.i===inst.i&&c.uid!==inst.uid).length}
+/* ---- top bar + nav ---- */
+function renderTop(){
+ const prev=$('#app .top');if(prev)prev.remove();
+ const el=$('#app');const top=document.createElement('div');top.className='top';
+ top.innerHTML='<div class="logo" id="lg">HIT<i>S</i></div><div class="sp"></div>'
+  +(S.me?'<div class="tag" title="store credit">'+money(S.me.credit)+'</div><button class="gearbtn" id="gear" aria-label="settings">\u2699</button>':'');
+ el.prepend(top);
+ $('#lg').onclick=()=>show(S.me?'counter':'title');
+ const g=$('#gear');if(g)g.onclick=settingsModal;
+}
+function renderNav(){
+ const nav=$('#nav');
+ if(!S.me){nav.hidden=true;return}
+ nav.hidden=false;
+ const items=[['counter','COUNTER'],['binder','BINDER'],['deck','DECK'],['trades','TRADES'],['duel','DUEL']];
+ nav.innerHTML=items.map(x=>'<button data-v="'+x[0]+'" class="'+(S.view===x[0]?'on':'')+'"><span class="lab">'+x[1]+'</span>'+(x[0]==='duel'?'<span class="soon">soon</span>':'')+'</button>').join('');
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+}
+function ensureView(v){
+ let el=$('#app .v-'+v);
+ if(!el)el=hView(v,'');
+ if(v==='title')renderTitle();
+ else if(S.me){if(v==='counter')renderCounter();else if(v==='binder')renderBinder();else if(v==='deck')renderDeck();else if(v==='trades')renderTrades();else if(v==='duel')renderDuel();}
+ return el;
+}
+function show(v){
+ S.view=v;
+ document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+ renderNav();
+ const target=ensureView(v);
+ target.classList.add('on');
+ window.scrollTo(0,0);
+}
+/* ---- boot ---- */
+async function boot(){
+ S.auth=Store.get('hits_auth');
+ $('#app').innerHTML='';
+ if(S.auth&&S.auth.token){
+  renderTop();
+  const loading=hView('loading','<h2>Opening the shop...</h2>');
+  try{
+   const[me,set]=await Promise.all([api('/api/me'),api('/api/cards')]);
+   S.me=me;S.cards=set.cards;S.cards.forEach(c=>S.byId[c.id]=c);
+   S.col=me.col;
+   if(Store.ok)Store.set('hits_cache_col',S.col);
+   renderViews();renderTop();show(me.mailDue?'counter':'counter');
+   if(me.mailDue)toast('Mail day! A package is waiting on the counter.');
+  }catch(e){
+   loading.innerHTML='<h2>Could not reach the shop</h2><p class="small dim">'+esc(e.message)+'</p><p class="small">Your collection lives on the server. Check your internet and reopen.</p>';
+  }
+ }else{renderTop();show('title')}
+}
+function hView(cls,inner){const d=document.createElement('div');d.className='view v-'+cls+(cls==='title'?' on':'');d.innerHTML=inner;$('#app').appendChild(d);return d}
+/* ============ SOUND: the HITS foley kit ============
+ Everything here is built from shaped noise and hand-tuned envelopes, made to
+ read as physical objects: foil, cardboard, a rubber stamp, a cash register.
+ No stock "beep" sounds anywhere. */
+const SFX=(function(){
+ let ctx=null,noiseBuf=null,master=null;
+ let on=Store.get('hits_sound');if(on===null)on=true;
+ function ac(){
+  if(!ctx){
+   ctx=new(window.AudioContext||window.webkitAudioContext)();
+   master=ctx.createGain();master.gain.value=.85;master.connect(ctx.destination);
+   const len=ctx.sampleRate*2;noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+   const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  }
+  if(ctx.state==='suspended')ctx.resume();
+  return ctx;
+ }
+ function noise(t0,dur,gain,fLo,fHi,q,decay){
+  const c=ac(),s=c.createBufferSource();s.buffer=noiseBuf;s.loop=true;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=(fLo+fHi)/2;bp.Q.value=q||1;
+  const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+decay);
+  const freqRamp=Math.max(40,fLo);
+  bp.frequency.setValueAtTime(fLo,t0);bp.frequency.exponentialRampToValueAtTime(Math.max(40,fHi),t0+decay*.7);
+  s.connect(bp);bp.connect(g);g.connect(master);s.start(t0);s.stop(t0+decay+.05);
+ }
+ function tone(t0,freq,dur,gain,type,slide){
+  const c=ac(),o=c.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t0+dur);
+  const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.05);
+ }
+ const S={
+  enabled(){return on},
+  toggle(){on=!on;Store.set('hits_sound',on);return on},
+  unlock(){try{ac()}catch(e){}},
+  click(){const t=ac().currentTime;noise(t,.05,.25,900,2600,2,.05)},
+  tear(){const t=ac().currentTime;for(let i=0;i<9;i++){const dt=i*.055+Math.random()*.02;noise(t+dt,.09,.34-i*.02,1200+Math.random()*900,3400+Math.random()*2200,1.6,.09)}noise(t+.02,.5,.16,300,900,.8,.5)},
+  flip(){const t=ac().currentTime;noise(t,.06,.2,1800,5200,2,.06);tone(t+.03,660,.09,.14,'triangle',880)},
+  foil(){const t=ac().currentTime;noise(t,.35,.22,2600,7000,.7,.35);noise(t+.05,.2,.15,4000,9000,1,.2)},
+  stamp(){const t=ac().currentTime;tone(t,120,.14,.5,'sine',52);noise(t,.07,.3,180,700,1,.07);noise(t+.14,.12,.12,500,1800,1,.12)},
+  coin(){const t=ac().currentTime;tone(t,920,.09,.22,'square');tone(t+.09,1240,.14,.2,'square');tone(t+.2,1560,.18,.16,'square')},
+  mail(){const t=ac().currentTime;tone(t,140,.09,.45,'sine',90);noise(t,.06,.2,400,1400,1,.06);tone(t+.16,120,.12,.5,'sine',70);noise(t+.4,.5,.2,600,2400,.8,.5)},
+  glow(){const t=ac().currentTime;[880,1108,1318,1660,2093].forEach((f,i)=>tone(t+i*.07,f,.5,.09,'sine'))},
+  fanfare(){const t=ac().currentTime;[523,659,784,1046,784,1046].forEach((f,i)=>{tone(t+i*.13,f,.22,.2,'triangle');tone(t+i*.13,f/2,.22,.12,'sine')});noise(t+.8,.7,.2,2000,8000,.7,.7)},
+  whoosh(){const t=ac().currentTime;noise(t,.4,.3,200,3600,.6,.4)},
+ };
+ return S;
+})();
+document.addEventListener('pointerdown',()=>SFX.unlock(),{once:true});
+/* ============ CARD ART: procedural print illustrations ============
+ Every card gets its own artwork, grown from a seed: a faction scene, a
+ sunburst, a figure built from print shapes, halftone dots, and a slight
+ misregistration so it reads as ink on paper, not clipart. */
+const FPAL={FM:{bg:'#EADCBF',p1:'#8C5A2B',p2:'#C94F38'},BS:{bg:'#D9E1E6',p1:'#4A6B8A',p2:'#C94F38'},AC:{bg:'#E4D7EA',p1:'#7A3E8A',p2:'#3E8E8B'},DI:{bg:'#E7D5D3',p1:'#8A3E4A',p2:'#3E8E8B'}};
+function cardArt(def,inst,opts){
+ const R=mulberry(def.si*7919+((inst?inst.n:7)*97)+((inst?FINS.indexOf(inst.f):0)+3)*131);
+ const P=FPAL[def.fa],INK='#1E1B16',PPR='#F3EEE3';
+ const pick=(a,b)=>R()<.5?a:b;
+ const rot=(R()*6-3).toFixed(1);
+ const fin=inst?inst.f:'BASE';
+ const holo=fin==='HOLO'||fin==='LIM';
+ /* --- faction scene strip along the bottom --- */
+ let scene='';
+ if(def.fa==='FM'){
+  scene+='<rect x="0" y="108" width="100" height="32" fill="'+P.p1+'" opacity=".25"/>';
+  scene+='<rect x="10" y="112" width="80" height="7" rx="1.5" fill="'+INK+'" opacity=".8"/>';
+  scene+='<rect x="13" y="119" width="74" height="21" fill="'+PPR+'" opacity=".5"/>';
+  for(let i=0;i<3;i++){const x=18+i*26+R()*6;scene+='<line x1="'+x+'" y1="96" x2="'+x+'" y2="106" stroke="'+INK+'" stroke-width="1"/><rect x="'+(x-5)+'" y="106" width="10" height="7" rx="1" fill="'+P.p2+'" stroke="'+INK+'" stroke-width="1"/>'}
+ }else if(def.fa==='BS'){
+  scene+='<path d="M0 140 L0 118 Q40 104 100 112 L100 140 Z" fill="'+P.p1+'" opacity=".3"/>';
+  scene+='<path d="M6 132 Q50 116 96 126" stroke="'+INK+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  for(let i=0;i<14;i++)scene+='<circle cx="'+(6+R()*88).toFixed(1)+'" cy="'+(112+R()*24).toFixed(1)+'" r=".7" fill="'+INK+'" opacity=".5"/>';
+ }else if(def.fa==='AC'){
+  for(let i=0;i<7;i++)scene+='<rect x="0" y="'+(104+i*5)+'" width="100" height="1.6" fill="'+P.p1+'" opacity="'+(0.14+R()*.2).toFixed(2)+'"/>';
+  scene+='<circle cx="50" cy="96" r="9" fill="'+P.p2+'" stroke="'+INK+'" stroke-width="1.6"/><rect x="46" y="88" width="8" height="3" fill="'+INK+'"/>';
+ }else{
+  scene+='<path d="M18 0 L34 96 L30 96 Z" fill="'+P.p2+'" opacity=".3"/><path d="M66 0 L70 96 L74 96 Z" fill="'+P.p2+'" opacity=".22"/>';
+  scene+='<path d="M0 132 Q50 116 100 132 L100 140 L0 140 Z" fill="'+P.p1+'" opacity=".35"/>';
+  for(let i=0;i<8;i++)scene+='<circle cx="'+(8+R()*84).toFixed(1)+'" cy="'+(8+R()*60).toFixed(1)+'" r=".9" fill="'+PPR+'" opacity="'+(.3+R()*.5).toFixed(2)+'"/>';
+ }
+ /* --- sunburst behind the figure --- */
+ let rays='';const rc=10+Math.floor(R()*6),rx=44+R()*12,ry=40+R()*14;
+ for(let i=0;i<rc;i++){const a=(i/rc)*Math.PI*2+R()*.1;const w=.055+R()*.05;
+  rays+='<path d="M'+rx+' '+ry+' L'+(rx+90*Math.cos(a-w))+' '+(ry+90*Math.sin(a-w))+' L'+(rx+90*Math.cos(a+w))+' '+(ry+90*Math.sin(a+w))+' Z" fill="'+(i%2?P.p2:'#FFFFFF')+'" opacity="'+(holo?.22:.16)+'"/>'}
+ /* --- the figure --- */
+ const cx=50,cy=58,s=.9+R()*.35,X=v=>(cx+v*s).toFixed(1),Y=v=>(cy+v*s).toFixed(1),SS=v=>(v*s).toFixed(1);
+ let fig='',figOff='';
+ function twin(inner){fig=inner;figOff='<g transform="translate(1.6,1.4)" opacity=".5" fill="'+P.p2+'" stroke="none">'+inner.replace(/fill="#1E1B16"/g,'fill="'+P.p2+'"').replace(/stroke="#1E1B16"/g,'stroke="'+P.p2+'"')+'</g>'}
+ const sw=(v)=>'stroke-width="'+v+'"';
+ if(def.fig==='imp'){
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+P.p1+'">'
+  +'<ellipse cx="'+cx+'" cy="'+Y(16)+'" rx="'+SS(13)+'" ry="'+SS(11)+'"/><path d="M'+X(-11)+' '+Y(9)+' L'+X(-17)+' '+Y(-1)+' L'+X(-6)+' '+Y(4)+' Z" fill="'+P.p2+'"/><path d="M'+X(11)+' '+Y(9)+' L'+X(17)+' '+Y(-1)+' L'+X(6)+' '+Y(4)+' Z" fill="'+P.p2+'"/>'
+  +'<circle cx="'+X(-5)+'" cy="'+Y(12)+'" r="'+SS(2.2)+'" fill="'+INK+'" stroke="none"/><circle cx="'+X(5)+'" cy="'+Y(12)+'" r="'+SS(2.2)+'" fill="'+INK+'" stroke="none"/>'
+  +'<path d="M'+X(-6)+' '+Y(20)+' Q'+cx+' '+Y(25)+' '+X(6)+' '+Y(20)+'" fill="none" '+sw(1.8)+'/>'
+  +'<path d="M'+X(-12)+' '+Y(20)+' L'+X(-18)+' '+Y(30)+'" '+sw(3)+' stroke-linecap="round"/><path d="M'+X(12)+' '+Y(20)+' L'+X(19)+' '+Y(27)+'" '+sw(3)+' stroke-linecap="round"/>'
+  +'<rect x="'+X(14)+'" y="'+Y(24)+'" width="'+SS(9)+'" height="'+SS(6)+'" rx="1" fill="'+PPR+'" transform="rotate(14 '+X(18)+' '+Y(27)+')"/></g>');
+ }else if(def.fig==='ghost'){
+  const wob=[];for(let i=1;i<=6;i++){const xr=13-i*(26/6),x=X(xr),yl=(cy+20*s-2).toFixed(1),yd=(cy+20*s+4).toFixed(1);if(i%2)wob.push(' Q'+((cx+((xr+(xr+(26/6)))/2)*s)).toFixed(1)+' '+yd+' '+x+' '+yd);else wob.push(' L'+x+' '+yl);}
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+PPR+'"><path d="M'+X(-13)+' '+Y(16)+' L'+X(-13)+' '+Y(2)+' Q'+cx+' '+Y(-16)+' '+X(13)+' '+Y(2)+' L'+X(13)+' '+Y(16)+wob.join('')+' Z"/>'
+  +'<ellipse cx="'+X(-4)+'" cy="'+Y(4)+'" rx="'+SS(2.6)+'" ry="'+SS(3.4)+'" fill="'+INK+'" stroke="none"/><circle cx="'+X(5)+'" cy="'+Y(6)+'" r="'+SS(1.8)+'" fill="'+INK+'" stroke="none"/>'
+  +'<ellipse cx="'+cx+'" cy="'+Y(12)+'" rx="'+SS(3)+'" ry="'+SS(2)+'" fill="'+P.p2+'" stroke="none" opacity=".7"/></g>');
+ }else if(def.fig==='golem'){
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+P.p1+'"><rect x="'+X(-14)+'" y="'+Y(0)+'" width="'+SS(28)+'" height="'+SS(22)+'" rx="2"/>'
+  +'<rect x="'+X(-8)+'" y="'+Y(-12)+'" width="'+SS(16)+'" height="'+SS(12)+'" rx="2"/>'
+  +'<rect x="'+X(-5)+'" y="'+Y(-8)+'" width="'+SS(4)+'" height="'+SS(4)+'" fill="'+INK+'" stroke="none"/><rect x="'+X(2)+'" y="'+Y(-8)+'" width="'+SS(4)+'" height="'+SS(4)+'" fill="'+INK+'" stroke="none"/>'
+  +'<rect x="'+X(-4)+'" y="'+Y(-2)+'" width="'+SS(8)+'" height="'+SS(2)+'" fill="'+INK+'" stroke="none"/>'
+  +'<rect x="'+X(-19)+'" y="'+Y(4)+'" width="'+SS(6)+'" height="'+SS(14)+'" rx="2"/><rect x="'+X(13)+'" y="'+Y(4)+'" width="'+SS(6)+'" height="'+SS(14)+'" rx="2"/>'
+  +[1,2,3].map(i=>'<circle cx="'+X(-11+i*7)+'" cy="'+Y(16)+'" r="'+SS(1.1)+'" fill="'+INK+'" stroke="none"/>').join('')+'</g>');
+ }else if(def.fig==='beast'){
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+P.p1+'"><ellipse cx="'+cx+'" cy="'+Y(10)+'" rx="'+SS(15)+'" ry="'+SS(9)+'"/>'
+  +'<circle cx="'+X(-14)+'" cy="'+Y(0)+'" r="'+SS(7)+'"/>'
+  +'<path d="M'+X(-12)+' '+Y(-22)+' L'+X(-9)+' '+Y(-14)+' L'+X(-5)+' '+Y(-19)+' Z" fill="'+P.p2+'"/><path d="M'+X(-3)+' '+Y(-20)+' L'+X(0)+' '+Y(-12)+' L'+X(4)+' '+Y(-18)+' Z" fill="'+P.p2+'"/>'
+  +'<circle cx="'+X(-16)+'" cy="'+Y(-1)+'" r="'+SS(1.6)+'" fill="'+INK+'" stroke="none"/>'
+  +'<ellipse cx="'+X(-19)+'" cy="'+Y(3)+'" rx="'+SS(3.4)+'" ry="'+SS(2.4)+'" fill="'+P.p2+'"/>'
+  +[0,1,2,3].map(i=>'<rect x="'+X(-11+i*8)+'" y="'+Y(16)+'" width="'+SS(3)+'" height="'+SS(9)+'" rx="1"/>').join('')
+  +'<path d="M'+X(14)+' '+Y(6)+' Q'+X(24)+' '+Y(0)+' '+X(21)+' '+Y(-8)+'" fill="none" '+sw(2.6)+' stroke-linecap="round"/></g>');
+ }else if(def.fig==='bird'){
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+P.p1+'"><circle cx="'+cx+'" cy="'+Y(6)+'" r="'+SS(11)+'"/>'
+  +'<circle cx="'+X(2)+'" cy="'+Y(2)+'" r="'+SS(5)+'" fill="'+PPR+'"/><circle cx="'+X(3)+'" cy="'+Y(2)+'" r="'+SS(2)+'" fill="'+INK+'" stroke="none"/>'
+  +'<path d="M'+X(9)+' '+Y(4)+' L'+X(16)+' '+Y(6)+' L'+X(9)+' '+Y(9)+' Z" fill="'+P.p2+'"/>'
+  +'<path d="M'+X(-9)+' '+Y(8)+' Q'+X(-1)+' '+Y(4)+' '+X(-3)+' '+Y(16)+' Q'+X(-10)+' '+Y(18)+' '+X(-9)+' '+Y(8)+' Z" fill="'+P.p2+'"/>'
+  +'<path d="M'+X(-2)+' '+Y(17)+' L'+X(-2)+' '+Y(21)+' M'+X(4)+' '+Y(17)+' L'+X(4)+' '+Y(21)+'" '+sw(1.8)+'/></g>');
+ }else if(def.fig==='skater'){
+  twin('<g stroke="'+INK+'" '+sw(1.6)+'><rect x="'+X(-4)+'" y="'+Y(-18)+'" width="'+SS(13)+'" height="'+SS(5)+'" rx="2" fill="'+P.p2+'"/><circle cx="'+cx+'" cy="'+Y(-10)+'" r="'+SS(6)+'" fill="'+PPR+'"/>'
+  +'<circle cx="'+X(-2)+'" cy="'+Y(-11)+'" r="'+SS(1.2)+'" fill="'+INK+'" stroke="none"/>'
+  +'<path d="M'+X(-6)+' '+Y(-4)+' L'+X(6)+' '+Y(8)+' L'+X(4)+' '+Y(16)+' M'+X(-6)+' '+Y(-4)+' L'+X(-9)+' '+Y(10)+'" stroke-linecap="round" fill="none" '+sw(3.4)+'/>'
+  +'<rect x="'+X(-12)+'" y="'+Y(18)+'" width="'+SS(24)+'" height="'+SS(3)+'" rx="1.5" fill="'+P.p1+'"/>'
+  +'<circle cx="'+X(-7)+'" cy="'+Y(23)+'" r="'+SS(2.4)+'" fill="'+INK+'" stroke="none"/><circle cx="'+X(7)+'" cy="'+Y(23)+'" r="'+SS(2.4)+'" fill="'+INK+'" stroke="none"/>'
+  +'<path d="M'+X(10)+' '+Y(-16)+' L'+X(18)+' '+Y(-13)+' M'+X(11)+' '+Y(-8)+' L'+X(19)+' '+Y(-6)+'" stroke="'+P.p2+'" '+sw(1.6)+' fill="none"/></g>');
+ }else if(def.fig==='bot'){
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+P.p1+'"><rect x="'+X(-11)+'" y="'+Y(-12)+'" width="'+SS(22)+'" height="'+SS(18)+'" rx="3"/>'
+  +'<line x1="'+cx+'" y1="'+Y(-12)+'" x2="'+cx+'" y2="'+Y(-19)+'"/><circle cx="'+cx+'" cy="'+Y(-21)+'" r="'+SS(2)+'" fill="'+P.p2+'"/>'
+  +'<rect x="'+X(-7)+'" y="'+Y(-6)+'" width="'+SS(14)+'" height="'+SS(9)+'" rx="1.5" fill="'+INK+'" stroke="none"/>'
+  +'<rect x="'+X(-5)+'" y="'+Y(-4)+'" width="'+SS(3.4)+'" height="'+SS(3.4)+'" fill="'+P.p2+'" stroke="none"/><rect x="'+X(2)+'" y="'+Y(-4)+'" width="'+SS(3.4)+'" height="'+SS(3.4)+'" fill="'+P.p2+'" stroke="none"/>'
+  +'<rect x="'+X(-8)+'" y="'+Y(6)+'" width="'+SS(16)+'" height="'+SS(10)+'" rx="2"/>'
+  +'<circle cx="'+X(-4)+'" cy="'+Y(11)+'" r="'+SS(1.4)+'" fill="'+INK+'" stroke="none"/><circle cx="'+X(4)+'" cy="'+Y(11)+'" r="'+SS(1.4)+'" fill="'+INK+'" stroke="none"/></g>');
+ }else{ /* fang: the midnight-movie monster */
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+P.p1+'"><path d="M'+X(-9)+' '+Y(-14)+' L'+X(-13)+' '+Y(-26)+' L'+X(-4)+' '+Y(-17)+' Z" fill="'+P.p2+'"/><path d="M'+X(9)+' '+Y(-14)+' L'+X(13)+' '+Y(-26)+' L'+X(4)+' '+Y(-17)+' Z" fill="'+P.p2+'"/>'
+  +'<ellipse cx="'+cx+'" cy="'+Y(2)+'" rx="'+SS(13)+'" ry="'+SS(15)+'"/>'
+  +'<circle cx="'+X(-5)+'" cy="'+Y(-4)+'" r="'+SS(2.4)+'" fill="'+P.p2+'" stroke="none"/><circle cx="'+X(5)+'" cy="'+Y(-4)+'" r="'+SS(2.4)+'" fill="'+P.p2+'" stroke="none"/>'
+  +'<path d="M'+X(-6)+' '+Y(6)+' L'+X(6)+' '+Y(6)+' L'+X(3)+' '+Y(10)+' L'+X(0)+' '+Y(6)+' L'+X(-3)+' '+Y(10)+' Z" fill="'+PPR+'"/>'
+  +'<path d="M'+X(-13)+' '+Y(0)+' Q'+X(-22)+' '+Y(8)+' '+X(-16)+' '+Y(16)+' M'+X(13)+' '+Y(0)+' Q'+X(22)+' '+Y(8)+' '+X(16)+' '+Y(16)+'" fill="none" '+sw(3)+' stroke-linecap="round"/></g>');
+ }
+ /* --- halftone + paper + frame --- */
+ let dots='';for(let i=0;i<46;i++)dots+='<circle cx="'+(4+R()*92).toFixed(1)+'" cy="'+(4+R()*132).toFixed(1)+'" r="'+(0.5+R()*1.1).toFixed(2)+'" fill="'+INK+'" opacity="'+(.06+R()*.1).toFixed(2)+'"/>';
+ return '<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
+ +'<defs><filter id="g'+def.si+'"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="'+(def.si%97)+'"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer><feComposite operator="over" in2="SourceGraphic"/></filter></defs>'
+ +'<rect width="100" height="140" fill="'+P.bg+'"/>'
+ +'<rect x="0" y="0" width="100" height="140" fill="'+P.bg+'" filter="url(#g'+def.si+')"/>'
+ +rays+scene
+ +'<ellipse cx="'+cx+'" cy="'+Y(34)+'" rx="'+SS(16)+'" ry="'+SS(3.4)+'" fill="'+INK+'" opacity=".13"/>'
+ +'<g transform="rotate('+rot+' '+cx+' '+cy+')">'+figOff+fig+'</g>'
+ +dots
+ +'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+INK+'" stroke-width="2.4" rx="5"/>'
+ +'<rect x="5.5" y="5.5" width="89" height="129" fill="none" stroke="'+PPR+'" stroke-width="1" rx="4" opacity=".7"/>'
+ +(holo?'<rect width="100" height="140" fill="url(#hg)" opacity=".18"/>':'')
+ +'</svg>';
+}
+/* ============ views ============ */
+function renderViews(){
+ ['title','counter','binder','deck','trades','duel'].forEach(v=>ensureView(v));
+}
+function renderTitle(){
+ const el=$('#app .v-title');
+ el.innerHTML=
+ '<div style="text-align:center;padding:26px 0 10px"><div style="font-family:Anton;font-size:76px;letter-spacing:.04em;line-height:.95">HIT<span style="color:var(--red)">S</span></div>'
+ +'<div class="pen" style="font-size:30px;transform:rotate(-2deg);color:var(--red);margin-top:2px">rip packs. grade dupes. duel friends.</div></div>'
+ +'<div class="notice" style="max-width:420px;margin:18px auto 0;padding:18px">'
+ +'<div class="h2row" style="margin:0 0 8px"><h2 style="font-size:20px">Membership card</h2></div>'
+ +'<div class="field"><label>collector name</label><input class="inp" id="un" maxlength="16" autocapitalize="none" placeholder="e.g. wax_wizard"></div>'
+ +'<div class="field"><label>secret code (4+ chars)</label><input class="inp" id="pw" type="password" maxlength="24" placeholder="pick something only you know"></div>'
+ +'<div style="display:flex;gap:10px;margin-top:14px"><button class="btn red" id="reg" style="flex:1">Open an account</button><button class="btn" id="log" style="flex:1">Log in</button></div>'
+ +'<p class="small dim" style="margin-top:10px">New accounts start with \u00A2150 credit. One name, one binder.</p></div>'
+ +'<p class="small dim" style="text-align:center;margin-top:14px">This file works from your desktop too: download it from the shop once you are in, and it connects to the same live game.</p>';
+ const doAuth=async(path)=>{
+  const name=$('#un').value.trim(),sec=$('#pw').value;
+  if(name.length<3){toast('Name needs 3+ characters.');return}
+  if(sec.length<4){toast('Secret code needs 4+ characters.');return}
+  const btns=el.querySelectorAll('.btn');btns.forEach(b=>b.disabled=true);
+  try{
+   const j=await api(path,'POST',{name:name.toLowerCase(),secret:await sha(sec)});
+   S.auth={name:j.name,token:j.token,sec:await sha(sec)};Store.set('hits_auth',S.auth);
+   if(!Store.ok){toast('This browser blocks local saving. Your account code: '+j.name+' + your secret. Write it down.',6000)}
+   boot();
+  }catch(e){toast(e.message);btns.forEach(b=>b.disabled=false)}
+ };
+ $('#reg').onclick=()=>doAuth('/api/register');
+ $('#log').onclick=()=>doAuth('/api/login');
+}
+function renderCounter(){
+ const el=$('#app .v-counter');
+ const owned=new Set(S.col.cards.map(c=>c.i)).size;
+ const dupes=S.col.cards.length-owned;
+ const lims=S.col.cards.filter(c=>c.f==='LIM').length;
+ el.innerHTML='<div class="h2row"><h2>The Counter</h2><span class="pen">where the packs live</span></div>'
+ +'<div class="statline"><span>Binder: '+owned+'/60</span><span>Copies: '+S.col.cards.length+'</span><span>Dupes: '+dupes+'</span><span>Limiteds: '+lims+'</span></div>'
+ +(S.me.mailDue
+  ?'<div class="pkg"><h4 style="font-family:Anton;font-size:22px">MAIL DAY</h4><div aria-hidden="true" style="width:74px;height:52px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,#D9CBAF 0 10px,#CDBD97 10px 20px);position:relative;box-shadow:3px 3px 0 rgba(30,27,22,.3)"><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:14px;transform:translateX(-50%);background:#B9482F;opacity:.85"></div></div><p class="small">A package came in. +'+money(MAILPAY)+' inside.</p><button class="btn red" id="mail">Tear it open</button></div>'
+  :'<p class="small dim pen" style="font-size:18px">next mail day: tomorrow</p>')
+ +'<div class="shelf" style="margin-top:16px">'
+ +'<div class="shopcard"><div class="price">'+money(PACKCOST)+'</div><h4>Fresh Pack</h4>'
+ +'<div class="pic"><div style="width:120px;height:156px;border:2px solid var(--ink);background:linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F);box-shadow:5px 5px 0 rgba(30,27,22,.3);position:relative"><div style="position:absolute;top:18px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:20px">HITS</div><div style="position:absolute;top:44px;left:0;right:0;text-align:center;color:var(--mustard);font-size:9px;letter-spacing:.25em">FRESH PRINT</div></div></div>'
+ +'<p class="small">5 cards. Every card unique, every copy numbered.</p>'
+ +'<button class="btn teal" id="buypack" '+(S.me.credit<PACKCOST?'disabled':'')+'>Rip one</button></div>'
+ +'<div class="shopcard"><h4>The Odds Sheet</h4><div class="pic" style="flex-direction:column;gap:6px"><div class="odds" style="text-align:left"><div>BASE \u2014 68%</div><div>FOIL \u2014 24%</div><div>HOLO \u2014 7%</div><div>LIMITED \u2014 1%</div></div><div class="pen" style="color:var(--red)">pity is real here</div></div>'
+ +'<p class="small">One Foil-or-better per pack, minimum. A Holo every 10 packs at worst. A Limited every 21 packs at worst. All rolls happen on the server and get logged.</p>'
+ +'<button class="btn small" id="odds">Read the fine print</button></div>'
+ +'</div>'
+ +'<details style="margin-top:18px"><summary>Take the game home</summary><p class="small" style="margin-top:8px">Download the game as one file and open it from your desktop. It still talks to this same shop, so your binder follows you. <a class="btn small btnlink" href="'+API+'/download" download="hits.html">Download HITS</a></p></details>';
+ const m=$('#mail');if(m)m.onclick=claimMail;
+ $('#buypack').onclick=buyPack;
+ $('#odds').onclick=oddsModal;
+}
+async function claimMail(){
+ try{const j=await api('/api/mailday','POST',{});S.me=j.me;S.col=j.me.col;SFX.mail();toast('Mail day! '+money(MAILPAY)+' added.');renderTop();renderCounter()}
+ catch(e){toast(e.message)}
+}
+async function buyPack(){
+ if(S.ripping)return;
+ if(S.me.credit<PACKCOST){toast('Short on credit. Wins and mail day pay the bills.');return}
+ try{
+  const j=await api('/api/pack','POST',{});
+  S.me=j.me;S.col=j.me.col;renderTop();ripFlow(j.pulled);
+ }catch(e){toast(e.message)}
+}
+function oddsModal(){
+ modal('<h3>The Odds Sheet</h3><table class="wajo-t" style="width:100%;border-collapse:collapse;font-size:13px">'
+ +'<tr style="border-bottom:2px solid var(--ink)"><th style="text-align:left;padding:6px">Rarity</th><th style="text-align:left;padding:6px">Per card</th><th style="text-align:left;padding:6px">Print run</th></tr>'
+ +'<tr><td style="padding:6px">BASE</td><td>68%</td><td>/999</td></tr>'
+ +'<tr style="background:var(--paper2)"><td style="padding:6px">FOIL</td><td>24%</td><td>/250</td></tr>'
+ +'<tr><td style="padding:6px">HOLO</td><td>7%</td><td>/100</td></tr>'
+ +'<tr style="background:var(--paper2)"><td style="padding:6px">LIMITED</td><td>1%</td><td>/50</td></tr></table>'
+ +'<p class="small" style="margin-top:10px">Guarantees: every pack carries at least one FOIL or better. Pack 11 after your last HOLO is a guaranteed HOLO. Pack 21 after your last LIMITED is a guaranteed LIMITED. Counters sit on the shop counter.</p>'
+ +'<p class="small dim">Every roll is made on the server with a logged seed. No real money exists in this game.</p>');
+}
+function modal(html){const m=$('#modal');m.querySelector('.box').innerHTML='<button class="x" aria-label="close">\u00D7</button>'+html;m.classList.add('on');m.querySelector('.x').onclick=()=>m.classList.remove('on');m.querySelector('.veil').onclick=()=>m.classList.remove('on')}
+function settingsModal(){
+ const snd=SFX.enabled();
+ modal('<h3>Settings</h3>'
+ +'<div class="trow"><span class="who">Sound</span><button class="btn small" id="sndtg">'+(snd?'ON':'OFF')+'</button></div>'
+ +'<div class="trow"><span class="who">Account</span><code class="k">'+esc(S.auth.name)+'</code><button class="btn small" id="logout">Log out</button></div>'
+ +'<div class="trow"><span class="who">Take it home</span><a class="btn small btnlink" href="'+API+'/download" download="hits.html">Download HITS</a></div>'
+ +'<p class="small dim">Your collection lives on the server. The downloaded copy signs in with the same name and secret.</p>');
+ $('#sndtg').onclick=()=>{const v=SFX.toggle();$('#sndtg').textContent=v?'ON':'OFF';SFX.click()};
+ $('#logout').onclick=()=>{$('#modal').classList.remove('on');logout()};
+}
+/* ============ binder ============ */
+function renderBinder(){
+ const el=$('#app .v-binder');
+ const chipsF=['ALL','FM','BS','AC','DI'],chipsQ=['ALL','BASE','FOIL','HOLO','LIM'];
+ let list=S.col.cards.slice();
+ if(S.fa!=='ALL')list=list.filter(c=>S.byId[c.i]&&S.byId[c.i].fa===S.fa);
+ if(S.fin!=='ALL')list=list.filter(c=>c.f===S.fin);
+ const order={LIM:0,HOLO:1,FOIL:2,BASE:3};
+ list.sort((a,b)=>order[a.f]-order[b.f]||a.i.localeCompare(b.i)||a.n-b.n);
+ const per=9,pages=Math.max(1,Math.ceil(list.length/per));
+ if(S.page>=pages)S.page=pages-1;
+ const slice=list.slice(S.page*per,S.page*per+per);
+ el.innerHTML='<div class="h2row"><h2>The Binder</h2><span class="pen">'+list.length+' cards in these pages</span></div>'
+ +'<div class="chips">'+chipsF.map(f=>'<button class="chip fac-'+f+(S.fa===f?' on':'')+'" data-f="'+f+'">'+(f==='ALL'?'ALL':FAC[f].n)+'</button>').join('')+'</div>'
+ +'<div class="chips">'+chipsQ.map(f=>'<button class="chip'+(S.fin===f?' on':'')+'" data-q="'+f+'">'+(f==='ALL'?'ANY FINISH':FINLBL[f])+'</button>').join('')+'</div>'
+ +'<div class="binder"><div class="grid9">'
+ +slice.map(c=>'<div class="pocket">'+(huntMark(c)?'<span class="hunt">\u2713</span>':'')+'</div>'.replace('</div><div class="pocket">','</div>XXX<div class="pocket">'))
+ +'</div></div>'
+ +'<div class="pgnav"><button class="btn small" id="pgB" '+(S.page===0?'disabled':'')+'>\u2190 Prev</button><span>page '+(S.page+1)+' of '+pages+'</span><button class="btn small" id="pgN" '+(S.page>=pages-1?'disabled':'')+'>Next \u2192</button></div>'
+ +(list.length===0?'<p class="small dim" style="text-align:center">Nothing on this page of the filter. Rip a pack.</p>':'');
+ const grid=el.querySelector('.grid9');
+ grid.innerHTML='';
+ slice.forEach(c=>{
+  const pocket=document.createElement('div');pocket.className='pocket';
+  if(huntMark(c)){const h=document.createElement('span');h.className='hunt';h.textContent='\u2713';pocket.appendChild(h)}
+  pocket.appendChild(cardEl(c,S.byId[c.i],{tap:()=>detailModal(c)}));
+  grid.appendChild(pocket);
+ });
+ el.querySelectorAll('.chip[data-f]').forEach(b=>b.onclick=()=>{S.fa=b.dataset.f;S.page=0;SFX.click();renderBinder()});
+ el.querySelectorAll('.chip[data-q]').forEach(b=>b.onclick=()=>{S.fin=b.dataset.q;S.page=0;SFX.click();renderBinder()});
+ $('#pgB').onclick=()=>{S.page--;SFX.click();renderBinder()};
+ $('#pgN').onclick=()=>{S.page++;SFX.click();renderBinder()};
+}
+function huntMark(inst){return (Store.get('hits_hunt')||[]).includes(inst.uid)}
+function detailModal(inst){
+ const def=S.byId[inst.i],count=ownedCount(inst.i);
+ modal('<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"><div id="bigcard"></div>'
+ +'<div style="flex:1;min-width:200px"><h3>'+esc(def.n)+'</h3>'
+ +'<p class="small"><b>'+FAC[def.fa].n+'</b> · '+FINLBL[inst.f]+' · serial #'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</p>'
+ +(inst.g?'<p class="small" style="color:var(--red);font-weight:700">Graded PSA '+(8.5+inst.g*0.5).toFixed(1)+' · +'+inst.g+'/+'+inst.g+' stats</p>':'')
+ +'<p class="pen" style="font-size:19px;margin:10px 0">\u201C'+esc(def.fl)+'\u201D</p>'
+ +'<p class="small dim">'+esc(def.ab)+'</p>'
+ +'<p class="small" style="margin-top:8px">You own '+count+' cop'+(count===1?'y':'ies')+'.</p>'
+ +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
+ +(count>1&&!inst.g?'<button class="btn red small" id="grd">Send for grading</button>':'')
+ +'<button class="btn small" id="indeck">'+(S.col.deck.includes(inst.uid)?'Remove from deck':'Add to deck')+'</button>'
+ +'<button class="btn small" id="hunt">'+(huntMark(inst)?'Unmark hunt':'Mark for hunt')+'</button>'
+ +'</div><p class="small dim" style="margin-top:8px">Grading burns one duplicate and permanently boosts this copy +1/+1 per grade (max PSA 9.5).</p></div></div>');
+ $('#bigcard').appendChild(cardEl(inst,def,{big:true}));
+ const g=$('#grd');if(g)g.onclick=async()=>{try{const j=await api('/api/grade','POST',{uid:inst.uid});S.col=j.me.col;S.me=j.me;SFX.stamp();$('#modal').classList.remove('on');toast('Graded! PSA '+(8.5+(inst.g+1)*0.5).toFixed(1)+'. One copy went into the slab press.');renderBinder();renderTop()}catch(e){toast(e.message)}};
+ $('#indeck').onclick=async()=>{
+  try{
+   let deck=S.col.deck.slice();const i=deck.indexOf(inst.uid);
+   if(i>=0)deck.splice(i,1);else{if(deck.length>=DECKSIZE){toast('Deck is full (12).');return}
+    if(deck.filter(u=>{const c=S.col.cards.find(x=>x.uid===u);return c&&c.i===inst.i}).length>=2){toast('Max 2 copies of a card.');return}
+    deck.push(inst.uid)}
+   const j=await api('/api/deck','POST',{deck});S.col=j.me.col;SFX.click();$('#modal').classList.remove('on');toast('Deck saved ('+deck.length+'/'+DECKSIZE+').');
+  }catch(e){toast(e.message)}
+ };
+ $('#hunt').onclick=()=>{let h=Store.get('hits_hunt')||[];const i=h.indexOf(inst.uid);if(i>=0)h.splice(i,1);else h.push(inst.uid);Store.set('hits_hunt',h);$('#modal').classList.remove('on');renderBinder()};
+}
+/* ============ deck builder ============ */
+function renderDeck(){
+ const el=$('#app .v-deck');
+ const deck=(S.deckDraft||S.col.deck).slice();
+ el.innerHTML='<div class="h2row"><h2>Deck Bench</h2><span class="pen">'+deck.length+'/'+DECKSIZE+' slots</span></div>'
+ +'<div class="deckrow" id="slots"></div>'
+ +'<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn red" id="savedeck">Save deck</button><button class="btn small" id="cleardeck">Clear</button></div>'
+ +'<p class="small dim" style="margin-top:10px">12 cards, max 2 copies of any card. This deck is what you bring to the Duel Table when it opens.</p>';
+ const wrap=$('#slots');
+ for(let i=0;i<DECKSIZE;i++){
+  const s=document.createElement('div');s.className='slot';
+  const uid=deck[i];
+  if(uid){const inst=S.col.cards.find(c=>c.uid===uid);
+   if(inst){s.classList.add('filled');s.appendChild(cardEl(inst,S.byId[inst.i],{}))}
+   else{deck.splice(i,1);i--;continue}
+  } else s.textContent='+';
+  s.onclick=()=>{if(uid){deck.splice(deck.indexOf(uid),1);S.deckDraft=deck;renderDeck();SFX.click()}else openPicker(deck)};
+  wrap.appendChild(s);
+ }
+ $('#savedeck').onclick=async()=>{try{const j=await api('/api/deck','POST',{deck});S.col=j.me.col;S.deckDraft=null;SFX.stamp();toast('Deck locked in ('+deck.length+'/12).')}catch(e){toast(e.message)}};
+ $('#cleardeck').onclick=()=>{S.deckDraft=[];renderDeck();SFX.click()};
+}
+function openPicker(deck){
+ const used={};deck.forEach(u=>{const c=S.col.cards.find(x=>x.uid===u);if(c)used[c.i]=(used[c.i]||0)+1});
+ const groups={};S.col.cards.forEach(c=>{(groups[c.i]=groups[c.i]||[]).push(c)});
+ let html='<h3>Pick a card</h3><p class="small dim">Max 2 copies per card. '+deck.length+'/'+DECKSIZE+' used.</p><div class="picker" style="margin-top:10px">';
+ const ids=Object.keys(groups).sort((a,b)=>S.byId[a].si-S.byId[b].si);
+ ids.forEach(id=>{
+  const def=S.byId[id],arr=groups[id],u=used[id]||0;
+  if(u>=2)return;
+  const inst=arr[0];
+  html+='<div class="pickc" data-id="'+id+'" style="cursor:pointer;text-align:center"><div class="pk'+id+'"></div><p class="small" style="font-weight:700">'+esc(def.n)+' <span class="dim">('+arr.length+' owned)</span></p></div>';
+ });
+ html+='</div>';
+ modal(html);
+ ids.forEach(id=>{if((used[id]||0)>=2)return;const inst=groups[id][0];const t=$('.pk'+id);if(t){t.appendChild(cardEl(inst,S.byId[id],{mini:true}));t.parentElement.onclick=()=>{if(deck.length>=DECKSIZE){toast('Deck is full.');return}deck.push(inst.uid);S.deckDraft=deck;SFX.flip();$('#modal').classList.remove('on');renderDeck()}}});
+}
+/* ============ trading ============ */
+function miniCards(cards){
+ return cards.map(c=>'<span style="display:inline-block;margin:2px">'+FINLBL[c.f]+' '+esc(S.byId[c.i]?S.byId[c.i].n:c.i)+' #'+String(c.n).padStart(3,'0')+'</span>').join(' · ');
+}
+async function renderTrades(){
+ const el=$('#app .v-trades');el.innerHTML='<div class="h2row"><h2>The Trade Window</h2></div><p class="small">Loading offers...</p>';
+ let t;try{t=await api('/api/trades')}catch(e){el.innerHTML='<p class="small dim">'+esc(e.message)+'</p>';return}
+ let html='<div class="h2row"><h2>The Trade Window</h2><span class="pen">nothing here is ever trash</span></div><button class="btn red" id="newtrade" style="margin-bottom:14px">Open a trade</button>';
+ html+='<h3 style="font-size:18px">Incoming ('+t.in.length+')</h3>';
+ t.in.forEach(o=>{
+  html+='<div class="trow"><span class="who">'+esc(o.from)+'</span><span class="small">offers:</span><span class="small">'+miniCards(o.give)+'</span>'+(o.credit?'<span class="small">+ '+money(o.credit)+'</span>':'')
+  +'<button class="btn teal small" data-acc="'+o.id+'">Accept</button><button class="btn small" data-dec="'+o.id+'">Decline</button></div>';
+ });
+ if(!t.in.length)html+='<p class="small dim">No incoming offers. Give your friends your collector name: <code class="k">'+esc(S.auth.name)+'</code></p>';
+ html+='<h3 style="font-size:18px;margin-top:12px">Outgoing ('+t.out.length+')</h3>';
+ t.out.forEach(o=>{
+  html+='<div class="trow"><span class="who">\u2192 '+esc(o.to)+'</span><span class="small">'+miniCards(o.give)+'</span>'+(o.credit?'<span class="small">+ '+money(o.credit)+'</span>':'')+'<span class="small dim">'+o.status.toUpperCase()+'</span></div>';
+ });
+ if(!t.out.length)html+='<p class="small dim">Nothing offered yet.</p>';
+ el.innerHTML=html;
+ $('#newtrade').onclick=newTradeModal;
+ el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acceptModal(b.dataset.acc));
+ el.querySelectorAll('[data-dec]').forEach(b=>b.onclick=async()=>{try{await api('/api/trade/respond','POST',{id:b.dataset.dec,action:'decline'});SFX.click();toast('Trade declined.');renderTrades()}catch(e){toast(e.message)}});
+}
+function newTradeModal(){
+ const mine=S.col.cards.slice().sort((a,b)=>a.i.localeCompare(b.i));
+ let html='<h3>Open a trade</h3>'
+ +'<div class="field"><label>to (collector name)</label><input class="inp" id="tto" maxlength="16" autocapitalize="none"></div>'
+ +'<div class="field"><label>you give (tap cards)</label><div class="picker" id="gives" style="max-height:220px;overflow:auto"></div></div>'
+ +'<div class="field"><label>plus credit (optional)</label><input class="inp" id="tcred" type="number" min="0" max="'+S.me.credit+'" value="0"></div>'
+ +'<div class="field"><label>you want in return (credit)</label><input class="inp" id="twant" type="number" min="0" value="0"></div>'
+ +'<button class="btn red" id="sendt">Send offer</button><p class="small dim" style="margin-top:8px">They see your offer next time they open the shop and can send cards + credit back.</p>';
+ modal(html);
+ const sel=[];
+ const box=$('#gives');
+ const groups={};mine.forEach(c=>{(groups[c.i]=groups[c.i]||[]).push(c)});
+ Object.keys(groups).forEach(id=>{
+  const inst=groups[id][0];const d=document.createElement('div');d.style.cursor='pointer';d.style.textAlign='center';
+  d.appendChild(cardEl(inst,S.byId[id],{mini:true}));
+  const lab=document.createElement('p');lab.className='small';lab.textContent='x'+groups[id].length;d.appendChild(lab);
+  d.onclick=()=>{if(sel.includes(inst.uid)){sel.splice(sel.indexOf(inst.uid),1);d.style.outline=''}else{sel.push(inst.uid);d.style.outline='3px solid var(--red)'}SFX.click()};
+  box.appendChild(d);
+ });
+ $('#sendt').onclick=async()=>{
+  const to=$('#tto').value.trim().toLowerCase(),credit=Math.max(0,+$('#tcred').value||0),want=Math.max(0,+$('#twant').value||0);
+  if(!to){toast('Who is this going to?');return}
+  if(to===S.auth.name){toast('Trading with yourself is just reorganizing.');return}
+  if(!sel.length&&!credit){toast('Offer something.');return}
+  if(credit>S.me.credit){toast('Not enough credit.');return}
+  try{
+   await api('/api/trade','POST',{to,give:S.col.cards.filter(c=>sel.includes(c.uid)).map(c=>({i:c.i,f:c.f,n:c.n,uid:c.uid})),credit,want});
+   SFX.coin();$('#modal').classList.remove('on');toast('Offer sent to '+to+'.');renderTrades();
+  }catch(e){toast(e.message)}
+ };
+}
+function acceptModal(id){
+ const givePicks=[];
+ let html='<h3>Complete the trade</h3><p class="small">Pick what you send back, then confirm. Both sides move at once.</p>'
+ +'<div class="field"><label>you give back (tap cards)</label><div class="picker" id="backs" style="max-height:220px;overflow:auto"></div></div>'
+ +'<div class="field"><label>plus credit (optional)</label><input class="inp" id="bcred" type="number" min="0" max="'+S.me.credit+'" value="0"></div>'
+ +'<button class="btn teal" id="conf">Confirm trade</button>';
+ modal(html);
+ const box=$('#backs');const groups={};S.col.cards.forEach(c=>{(groups[c.i]=groups[c.i]||[]).push(c)});
+ Object.keys(groups).forEach(k=>{const inst=groups[k][0];const d=document.createElement('div');d.style.cursor='pointer';d.style.textAlign='center';d.appendChild(cardEl(inst,S.byId[k],{mini:true}));const lab=document.createElement('p');lab.className='small';lab.textContent='x'+groups[k].length;d.appendChild(lab);d.onclick=()=>{if(givePicks.includes(inst.uid)){givePicks.splice(givePicks.indexOf(inst.uid),1);d.style.outline=''}else{givePicks.push(inst.uid);d.style.outline='3px solid var(--teal)'}SFX.click()};box.appendChild(d)});
+ $('#conf').onclick=async()=>{
+  const credit=Math.max(0,+$('#bcred').value||0);
+  if(!givePicks.length&&!credit){toast('They offered you cards. Offer something back or decline.');return}
+  if(credit>S.me.credit){toast('Not enough credit.');return}
+  try{
+   const j=await api('/api/trade/respond','POST',{id:id,action:'accept',give:S.col.cards.filter(c=>givePicks.includes(c.uid)).map(c=>({i:c.i,f:c.f,n:c.n,uid:c.uid})),credit});
+   if(j.me){S.me=j.me;S.col=j.me.col;renderTop()}
+   SFX.coin();$('#modal').classList.remove('on');toast('Trade done. Cards swapped.');renderTrades();
+  }catch(e){toast(e.message)}
+ };
+}
+/* ============ duel teaser ============ */
+function renderDuel(){
+ const el=$('#app .v-duel');
+ el.innerHTML='<div class="h2row"><h2>The Duel Table</h2><span class="pen">arriving in the next drop</span></div>'
+ +'<div class="mat"><div style="position:relative;z-index:2;text-align:center;color:var(--paper)"><div class="disp" style="font-size:26px;text-shadow:2px 2px 0 rgba(0,0,0,.4)">THE DEALER IS SHUFFLING</div><p style="font-size:12px;margin-top:6px;opacity:.85">Live 1v1 duels with your friends. 12-card decks, 25 life, counters and Vend finishes.</p></div></div>'
+ +'<div class="notice" style="margin-top:14px"><b>What is coming:</b> friend codes, shareable challenge links, a practice dealer bot, and ranked streaks. Build your deck now so you are ready when the table opens.</div>';
+}
+/* ============ pack rip flow ============ */
+function confetti(){
+ const cols=['#C94F38','#3E8E8B','#D9A441','#1E1B16','#F3EEE3'];
+ for(let i=0;i<26;i++){const c=document.createElement('div');c.className='confetti';c.style.left=(45+Math.random()*10)+'%';c.style.top='42%';c.style.background=cols[i%cols.length];c.style.transform='rotate('+Math.random()*360+'deg)';document.body.appendChild(c);
+  const dx=(Math.random()*2-1)*260,dy=200+Math.random()*300,rot=Math.random()*720;
+  requestAnimationFrame(()=>{c.style.transition='transform 1.5s cubic-bezier(.2,.6,.4,1),opacity 1.5s';c.style.transform='translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)';c.style.opacity='0'});
+  setTimeout(()=>c.remove(),1700)}
+}
+function ripFlow(pulled){
+ S.ripping=true;S.lastPull=pulled;
+ const rip=$('#rip');rip.innerHTML='<div class="ripstage" id="stg"></div><div class="riphint">TAP THE PACK TO RIP IT</div>';rip.classList.add('on');
+ const stg=$('#stg');
+ stg.innerHTML='<div class="packwrap" id="pk"><div class="half top" style="position:absolute;left:-2px;right:-2px;top:-10px;height:48px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,#8E3320 0 8px,#B9482F 8px 16px)"></div>'
+ +'<div class="half bot" style="position:absolute;inset:0;border:2px solid var(--ink);background:linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F);box-shadow:6px 6px 0 rgba(0,0,0,.4)">'
+ +'<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 3px,transparent 3px 9px);mix-blend-mode:overlay"></div>'
+ +'<div style="position:absolute;top:56px;left:0;right:0;text-align:center;color:var(--mustard);font-weight:700;font-size:10px;letter-spacing:.3em">FRESH PRINT · SET 01</div>'
+ +'<div style="position:absolute;top:86px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:52px;letter-spacing:.08em;text-shadow:3px 3px 0 rgba(0,0,0,.35)">HITS</div>'
+ +'<div style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--mustard);border:2px solid var(--ink);padding:3px 10px;font-weight:700;font-size:11px">5 CARDS INSIDE</div>'
+ +'<div class="tearline" style="top:44px"></div></div></div>';
+ const go=()=>{
+  SFX.tear();$('#pk').classList.add('ripped');
+  document.querySelector('.riphint').textContent='...';
+  setTimeout(()=>fanOut(pulled),480);
+ };
+ $('#pk').addEventListener('click',go,{once:true});
+ setTimeout(()=>{const p=$('#pk');if(p&&!p.classList.contains('ripped'))p.addEventListener('click',go,{once:true})},100);
+}
+function fanOut(pulled){
+ const stg=$('#stg');stg.innerHTML='<div class="fan" id="fan"></div>';
+ document.querySelector('.riphint').textContent='TAP EACH CARD TO FLIP IT';
+ const fan=$('#fan');let flipped=0;
+ pulled.forEach((inst,i)=>{
+  const w=document.createElement('div');w.className='fc';
+  w.style.transform='translate(-50%,-50%) rotate('+((i-2)*7)+'deg) translateX('+((i-2)*58)+'px) translateY('+(Math.abs(i-2)*6)+'px)';
+  w.style.zIndex=String(10-i);
+  const back=document.createElement('div');back.className='cardback';w.appendChild(back);
+  w.onclick=()=>{
+   if(w.classList.contains('flipped'))return;
+   w.classList.add('flipped');w.innerHTML='';
+   w.style.zIndex='1';
+   w.style.transition='transform .4s cubic-bezier(.2,.9,.3,1.2)';
+   w.style.transform='translate(-50%,-40%) rotate(0deg) translateY(120px) scale(1.22)';
+   const def=S.byId[inst.i];
+   w.appendChild(cardEl(inst,def,{big:true}));
+   if(inst.f==='LIM'){SFX.fanfare();confetti();const s=document.createElement('div');s.className='stamp';s.textContent='LIMITED';w.appendChild(s)}
+   else if(inst.f==='HOLO'){SFX.glow()}
+   else if(inst.f==='FOIL'){SFX.foil()}
+   else SFX.flip();
+   flipped++;
+   if(flipped===pulled.length)setTimeout(endRip,900);
+  };
+  fan.appendChild(w);
+  setTimeout(()=>{w.style.transform='translate(-50%,-50%) rotate('+((i-2)*9)+'deg) translateX('+((i-2)*58)+'px) translateY('+(Math.abs(i-2)*10)+'px)';SFX.click()},80*i+150);
+ });
+}
+function endRip(){
+ const rip=$('#rip');
+ const best=pulled_best();
+ const bar=document.createElement('div');bar.style.cssText='position:relative;z-index:5;background:var(--paper);border:2px solid var(--ink);padding:10px 18px;box-shadow:4px 4px 0 rgba(0,0,0,.4);text-align:center;max-width:88vw';
+ bar.innerHTML='<b>'+best.msg+'</b><div style="margin-top:8px"><button class="btn red" id="donerip">To the binder</button></div>';
+ rip.appendChild(bar);
+ $('#donerip').onclick=()=>{rip.classList.remove('on');rip.innerHTML='';S.ripping=false;renderViews();show('binder');SFX.click()};
+}
+function pulled_best(){
+ const order={LIM:3,HOLO:2,FOIL:1,BASE:0};
+ let best=null;S.lastPull.forEach(c=>{if(!best||order[c.f]>order[best.f])best=c});
+ if(!best)return{msg:'Cards are in the binder.'};
+ const lbl={BASE:'A solid base',FOIL:'A FOIL',HOLO:'A HOLO',LIM:'A LIMITED'};
+ return{msg:lbl[best.f]+': '+S.byId[best.i].n+' #'+String(best.n).padStart(3,'0')+'/'+FINMAX[best.f]}}
+/* ============ go ============ */
+boot();
+</script>
+</body>
+</html>
