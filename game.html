@@ -90,6 +90,27 @@ button{font-family:inherit}
 .card.f-LIM .cfin{background:var(--gold);color:var(--ink)}
 .card.f-FOIL .cfin{background:var(--teal);color:var(--paper)}
 .card.f-HOLO .cfin{background:var(--red);color:var(--paper)}
+.card.f-PRISM::after{content:"";position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 0deg,rgba(255,0,128,.55),rgba(255,200,0,.55),rgba(0,255,170,.55),rgba(60,120,255,.55),rgba(255,0,128,.55));background-size:280% 280%;animation:sheen 3.4s linear infinite;mix-blend-mode:overlay;opacity:.75}
+.card.f-PRISM .cfin{background:#B44CD6;color:var(--paper)}
+.card.f-GOLD{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(255,196,60,.55),4px 5px 0 rgba(185,138,47,.4)}
+.card.f-GOLD::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 25%,rgba(255,225,120,.85) 45%,transparent 62%);background-size:220% 220%;animation:sheen 2.6s linear infinite}
+.card.f-GOLD .cfin{background:var(--gold);color:var(--ink)}
+.card.f-SKETCH{filter:grayscale(1) contrast(1.12)}
+.card.f-SKETCH::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(60,55,45,.12) 0 2px,transparent 2px 5px)}
+.card.f-SKETCH .cfin{background:#8B8578;color:var(--paper)}
+.card.f-NEON{box-shadow:0 0 0 2px #23F0C8,0 0 14px rgba(35,240,200,.8),0 0 30px rgba(35,240,200,.45)}
+.card.f-NEON::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 18px rgba(35,240,200,.5);animation:neonpulse 1.6s ease-in-out infinite}
+@keyframes neonpulse{0%,100%{opacity:.5}50%{opacity:1}}
+.card.f-NEON .cfin{background:#23F0C8;color:var(--ink)}
+.packwrap.shake{animation:packshake .42s linear}
+@keyframes packshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,1px) rotate(-1.2deg)}40%{transform:translate(4px,-1px) rotate(1.2deg)}60%{transform:translate(-5px,0) rotate(-1.6deg)}80%{transform:translate(5px,1px) rotate(1.6deg)}}
+.pkrays{position:absolute;left:50%;top:50%;width:680px;height:680px;transform:translate(-50%,-50%) scale(.2);opacity:0;background:conic-gradient(rgba(255,244,200,.30) 0 8deg,transparent 8deg 20deg);border-radius:50%;pointer-events:none;transition:all .5s ease-out;mix-blend-mode:screen}
+.pkrays.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ripskip{position:absolute;top:14px;right:14px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);font-weight:700;font-size:10px;letter-spacing:.12em;padding:6px 12px;cursor:pointer;z-index:50;text-transform:uppercase}
+.adrow{display:block;width:100%;text-align:left;background:var(--paper);border:2px solid var(--ink);padding:8px 10px;margin:6px 0;font-weight:700;font-size:13px;cursor:pointer;box-shadow:3px 3px 0 rgba(30,27,22,.25)}
+.adedit{border:2px solid var(--ink);background:var(--paper);padding:12px;margin-top:10px;box-shadow:4px 4px 0 rgba(30,27,22,.3)}
+.adedit input,.adedit select{border:2px solid var(--ink);padding:6px;font:inherit;margin:4px 4px 4px 0;background:var(--paper)}
+.adedit .row{margin:8px 0}
 /* big card in detail view */
 .card.big{--cw:280px}
 .card.mini{--cw:112px}
@@ -208,12 +229,18 @@ summary{font-weight:700;cursor:pointer;font-size:13px;text-transform:uppercase;l
 <script>
 'use strict';
 /* ============ HITS · the pack game · client ============ */
-const API='https://hits.fayon14.workers.dev';
+const LIVE='https://hits.fayon14.workers.dev';
+let API=LIVE;
+const APIS=(async()=>{try{const o=location.origin;
+ if(o&&o.indexOf('http')===0&&o.indexOf('workers.dev')<0){
+  try{const r=await fetch(o+'/health');if(r&&r.ok)API='';else API=LIVE}catch(e){API=LIVE}
+ }else API=LIVE;
+}catch(e){API=LIVE}return API})();
 const FAC={FM:{n:'Flea Market',c:'#8C5A2B'},BS:{n:'Board Shop',c:'#4A6B8A'},AC:{n:'Arcade',c:'#7A3E8A'},DI:{n:'Drive-In',c:'#8A3E4A'},RS:{n:'Record Shop',c:'#A3661F'},DN:{n:'Night Diner',c:'#3E8E8B'}};
-const FINS=['BASE','FOIL','HOLO','LIM'];
-const FINLBL={BASE:'BASE',FOIL:'FOIL',HOLO:'HOLO',LIM:'LIMITED'};
-const FINMAX={BASE:999,FOIL:250,HOLO:100,LIM:50};
-const PACKCOST=100,MAILPAY=75,DECKSIZE=12;
+const FINS=['BASE','FOIL','HOLO','PRISM','GOLD','SKETCH','NEON','LIM'];
+const FINLBL={BASE:'BASE',FOIL:'FOIL',HOLO:'HOLO',PRISM:'PRISM',GOLD:'GOLD',SKETCH:'SKETCH',NEON:'NEON',LIM:'LIMITED'};
+const FINMAX={BASE:999,FOIL:250,HOLO:100,PRISM:150,GOLD:99,SKETCH:60,NEON:35,LIM:50};
+const PACKCOST=100,CRATECOST=250,MAILPAY=75,DECKSIZE=12;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'\u00A2'+n.toLocaleString('en-US');
@@ -229,6 +256,7 @@ const S={auth:null,me:null,cards:[],byId:{},col:{cards:[],deck:[]},view:'counter
 /* ---- api ---- */
 let inflight=0;
 async function api(path,method,body){
+ await APIS;
  if(method&&method!=='GET'&&inflight){toast('Hang on, one at a time.');throw new Error('busy')}
  if(method&&method!=='GET')inflight++;
  try{
@@ -265,7 +293,7 @@ function ownedCount(cid){return S.col.cards.filter(c=>c.i===cid).length}
 function dupeCount(inst){return S.col.cards.filter(c=>c.i===inst.i&&c.uid!==inst.uid).length}
 /* ---- economy: live shop values ---- */
 async function loadEcon(force){if(!S.econ||force||Date.now()-S.econ.at>90000){try{const e=await api('/api/econ');e.at=Date.now();S.econ=e}catch(e){}}return S.econ}
-const FINMULT={BASE:1,FOIL:1.7,HOLO:2.6,LIM:4.5};
+const FINMULT={BASE:1,FOIL:1.7,HOLO:2.6,PRISM:3.1,GOLD:3.8,SKETCH:3.4,NEON:4.4,LIM:6};
 function priceOf(inst){if(!S.econ||!S.econ.p||!S.econ.p[inst.i])return null;return Math.max(5,Math.round(S.econ.p[inst.i]*FINMULT[inst.f]/5)*5)}
 function moverLabel(id,dir){const d=(S.econ&&S.econ.d[id])||0;return esc(S.byId[id]?S.byId[id].n:id)+' '+(dir>0?'\u25B2':'\u25BC')+Math.abs(d)+'%'}
 /* ---- top bar + nav ---- */
@@ -296,7 +324,7 @@ function renderNav(){
  const nav=$('#nav');
  if(!S.me){nav.hidden=true;return}
  nav.hidden=false;
- const items=[['counter','COUNTER'],['binder','BINDER'],['deck','DECK'],['trades','TRADES'],['work','WORK'],['market','MARKET'],['duel','DUEL']];
+ const items=[['counter','COUNTER'],['binder','BINDER'],['deck','DECK'],['trades','TRADES'],['work','WORK'],['market','MARKET']];if(S.me&&S.me.admin)items.push(['admin','ADMIN']);items.push(['duel','DUEL']);
  nav.innerHTML=items.map(x=>'<button data-v="'+x[0]+'" class="'+(S.view===x[0]?'on':'')+'"><span class="lab">'+x[1]+'</span>'+(x[0]==='duel'?'<span class="soon">soon</span>':'')+'</button>').join('');
  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 }
@@ -304,7 +332,7 @@ function ensureView(v){
  let el=$('#app .v-'+v);
  if(!el)el=hView(v,'');
  if(v==='title')renderTitle();
- else if(S.me){if(v==='counter')renderCounter();else if(v==='binder')renderBinder();else if(v==='deck')renderDeck();else if(v==='trades')renderTrades();else if(v==='duel')renderDuel();else if(v==='work')renderJobs();else if(v==='market')renderMarket();}
+ else if(S.me){if(v==='counter')renderCounter();else if(v==='binder')renderBinder();else if(v==='deck')renderDeck();else if(v==='trades')renderTrades();else if(v==='duel')renderDuel();else if(v==='work')renderJobs();else if(v==='market')renderMarket();else if(v==='admin')renderAdmin();}
  return el;
 }
 function show(v){
@@ -400,7 +428,7 @@ function cardArt(def,inst,opts){
  const pick=(a,b)=>R()<.5?a:b;
  const rot=(R()*6-3).toFixed(1);
  const fin=inst?inst.f:'BASE';
- const holo=fin==='HOLO'||fin==='LIM';
+ const holo=['HOLO','LIM','PRISM','GOLD','NEON'].includes(fin);
  /* --- faction scene strip along the bottom --- */
  let scene='';
  if(def.fa==='FM'){
@@ -555,14 +583,18 @@ function renderCounter(){
  +'<div class="pic"><div style="width:120px;height:156px;border:2px solid var(--ink);background:linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F);box-shadow:5px 5px 0 rgba(30,27,22,.3);position:relative"><div style="position:absolute;top:18px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:20px">HITS</div><div style="position:absolute;top:44px;left:0;right:0;text-align:center;color:var(--mustard);font-size:9px;letter-spacing:.25em">FRESH PRINT</div></div></div>'
  +'<p class="small">5 cards. Every card unique, every copy numbered.</p>'
  +'<button class="btn teal" id="buypack" '+(S.me.credit<PACKCOST?'disabled':'')+'>Rip one</button></div>'
- +'<div class="shopcard"><h4>The Odds Sheet</h4><div class="pic" style="flex-direction:column;gap:6px"><div class="odds" style="text-align:left"><div>BASE \u2014 68%</div><div>FOIL \u2014 24%</div><div>HOLO \u2014 7%</div><div>LIMITED \u2014 1%</div></div><div class="pen" style="color:var(--red)">pity is real here</div></div>'
- +'<p class="small">One Foil-or-better per pack, minimum. A Holo every 10 packs at worst. A Limited every 21 packs at worst. All rolls happen on the server and get logged.</p>'
+ +'<div class="shopcard"><div class="price">'+money(CRATECOST)+'</div><h4>The Crate</h4>'
++'<div class="pic"><div style="width:120px;height:156px;border:2px solid var(--ink);background:linear-gradient(160deg,#4A3A2A,#2E211A 60%,#4A3A2A);box-shadow:5px 5px 0 rgba(30,27,22,.3);position:relative"><div style="position:absolute;top:18px;left:0;right:0;text-align:center;color:var(--gold);font-family:Anton;font-size:20px">CRATE</div><div style="position:absolute;top:44px;left:0;right:0;text-align:center;color:var(--mustard);font-size:9px;letter-spacing:.25em">DEEP STOCK</div></div></div>'
++'<p class="small">6 cards. Better odds across the board, a guaranteed Foil-or-better, and Prisms and Golds that actually show up.</p>'
++'<button class="btn red" id="buycrate" '+(S.me.credit<CRATECOST?'disabled':'')+'>Crack it</button></div>'
+ +'<div class="shopcard"><h4>The Odds Sheet</h4><div class="pic" style="flex-direction:column;gap:6px"><div class="odds" style="text-align:left"><div>BASE \u2014 68%</div><div>FOIL \u2014 24%</div><div>HOLO \u2014 5.5%</div><div>PRISM \u2014 1.3%</div><div>GOLD \u2014 .6%</div><div>SKETCH \u2014 .3%</div><div>NEON \u2014 .2%</div><div>LIMITED \u2014 .1%</div></div><div class="pen" style="color:var(--red)">pity is real here</div></div>'
+ +'<p class="small">One Foil-or-better per pack, minimum. A Holo every 10 packs at worst. A Limited every 21 packs at worst. All rolls happen on the server and get logged. Eight finishes total.</p>'
  +'<button class="btn small" id="odds">Read the fine print</button></div>'
  +'<div class="shopcard"><h4>House Rules</h4><p class="small">How the pulls, the work board, the market and the tape all fit together.</p><button class="btn small" id="rules">Read the house rules</button></div>'
  +'</div>'
  +'<details style="margin-top:18px"><summary>Take the game home</summary><p class="small" style="margin-top:8px">Download the game as one file and open it from your desktop. It still talks to this same shop, so your binder follows you. <a class="btn small btnlink" href="'+API+'/download" download="hits.html">Download HITS</a></p></details>';
  const m=$('#mail');if(m)m.onclick=claimMail;
- $('#buypack').onclick=buyPack;
+ $('#buypack').onclick=()=>buyPack('std');$('#buycrate').onclick=()=>buyPack('crate');
  $('#odds').onclick=oddsModal;
  $('#rules').onclick=rulesModal;
  loadEcon().then(e=>{if(!e)return;const mv=e.m.up.concat(e.m.dn);if(!mv.length)return;const t=$('#tape');if(!t)return;t.hidden=false;$('#tapemove').innerHTML=mv.map((id,k)=>moverLabel(id,k<e.m.up.length?1:-1)).join(' \u00B7 ')+' \u00B7 ';});
@@ -571,23 +603,22 @@ async function claimMail(){
  try{const j=await api('/api/mailday','POST',{});S.me=j.me;S.col=j.me.col;SFX.mail();toast('Mail day! '+money(j.pay)+' added'+(j.streak>1?' \u00B7 day '+j.streak+' streak':'')+'.');renderTop();renderCounter()}
  catch(e){toast(e.message)}
 }
-async function buyPack(){
+async function buyPack(kind){
  if(S.ripping)return;
- if(S.me.credit<PACKCOST){toast('Short on credit. Wins and mail day pay the bills.');return}
+ const cost=kind==='crate'?CRATECOST:PACKCOST;
+ if(S.me.credit<cost){toast('Short on credit. Wins and mail day pay the bills.');return}
  try{
-  const j=await api('/api/pack','POST',{});
-  S.me=j.me;S.col=j.me.col;renderTop();ripFlow(j.pulled);
+  const j=await api('/api/pack','POST',{t:kind||'std'});
+  S.me=j.me;S.col=j.me.col;renderTop();ripFlow(j.pulled,kind||'std');
  }catch(e){toast(e.message)}
 }
 function oddsModal(){
  modal('<h3>The Odds Sheet</h3><table class="wajo-t" style="width:100%;border-collapse:collapse;font-size:13px">'
- +'<tr style="border-bottom:2px solid var(--ink)"><th style="text-align:left;padding:6px">Rarity</th><th style="text-align:left;padding:6px">Per card</th><th style="text-align:left;padding:6px">Print run</th></tr>'
- +'<tr><td style="padding:6px">BASE</td><td>68%</td><td>/999</td></tr>'
- +'<tr style="background:var(--paper2)"><td style="padding:6px">FOIL</td><td>24%</td><td>/250</td></tr>'
- +'<tr><td style="padding:6px">HOLO</td><td>7%</td><td>/100</td></tr>'
- +'<tr style="background:var(--paper2)"><td style="padding:6px">LIMITED</td><td>1%</td><td>/50</td></tr></table>'
- +'<p class="small" style="margin-top:10px">Guarantees: every pack carries at least one FOIL or better. Pack 11 after your last HOLO is a guaranteed HOLO. Pack 21 after your last LIMITED is a guaranteed LIMITED. Counters sit on the shop counter.</p>'
- +'<p class="small dim">Every roll is made on the server with a logged seed. No real money exists in this game.</p>');
+ +'<tr style="border-bottom:2px solid var(--ink)"><th style="text-align:left;padding:6px">Rarity</th><th style="text-align:left;padding:6px">Fresh Pack</th><th style="text-align:left;padding:6px">The Crate</th><th style="text-align:left;padding:6px">Print run</th></tr>'
+ +[['BASE','68%','42%','/999'],['FOIL','24%','30%','/250'],['HOLO','5.5%','13%','/100'],['PRISM','1.3%','6%','/150'],['GOLD','.6%','3.5%','/99'],['SKETCH','.3%','1.8%','/60'],['NEON','.2%','1.2%','/35'],['LIMITED','.1%','.5%','/50']].map((r,i)=>'<tr'+(i%2?' style="background:var(--paper2)"':'')+'><td style="padding:6px">'+r[0]+'</td><td style="padding:6px">'+r[1]+'</td><td style="padding:6px">'+r[2]+'</td><td style="padding:6px">'+r[3]+'</td></tr>').join('')
+ +'</table>'
+ +'<p class="small" style="margin-top:10px">Guarantees: every Fresh Pack carries at least one FOIL or better. The Crate carries six cards, at least one FOIL-or-better, and never rolls all commons. Pack 11 after your last HOLO is a guaranteed HOLO. Pack 21 after your last LIMITED is a guaranteed LIMITED. Counters sit on the shop counter.</p>'
+ +'<p class="small dim">Every roll is made on the server. No real money exists in this game.</p>');
 }
 function modal(html){const m=$('#modal');m.querySelector('.box').innerHTML='<button class="x" aria-label="close">\u00D7</button>'+html;m.classList.add('on');m.querySelector('.x').onclick=()=>m.classList.remove('on');m.querySelector('.veil').onclick=()=>m.classList.remove('on')}
 function settingsModal(){
@@ -603,11 +634,11 @@ function settingsModal(){
 /* ============ binder ============ */
 function renderBinder(){
  const el=$('#app .v-binder');
- const chipsF=['ALL','FM','BS','AC','DI','RS','DN'],chipsQ=['ALL','BASE','FOIL','HOLO','LIM'];
+ const chipsF=['ALL','FM','BS','AC','DI','RS','DN'],chipsQ=['ALL','BASE','FOIL','HOLO','PRISM','GOLD','SKETCH','NEON','LIM'];
  let list=S.col.cards.slice();
  if(S.fa!=='ALL')list=list.filter(c=>S.byId[c.i]&&S.byId[c.i].fa===S.fa);
  if(S.fin!=='ALL')list=list.filter(c=>c.f===S.fin);
- const order={LIM:0,HOLO:1,FOIL:2,BASE:3};
+ const order={LIM:0,NEON:1,GOLD:2,PRISM:3,HOLO:4,SKETCH:5,FOIL:6,BASE:7};
  list.sort((a,b)=>order[a.f]-order[b.f]||a.i.localeCompare(b.i)||a.n-b.n);
  const per=9,pages=Math.max(1,Math.ceil(list.length/per));
  if(S.page>=pages)S.page=pages-1;
@@ -886,54 +917,85 @@ function confetti(n){
   requestAnimationFrame(()=>{c.style.transition='transform 1.5s cubic-bezier(.2,.6,.4,1),opacity 1.5s';c.style.transform='translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)';c.style.opacity='0'});
   setTimeout(()=>c.remove(),1700)}
 }
-function ripFlow(pulled){
- S.ripping=true;S.lastPull=pulled;
- const rip=$('#rip');rip.innerHTML='<div class="ripstage" id="stg"></div><div class="riphint">TAP THE PACK TO RIP IT</div>';rip.classList.add('on');
+let RIP={timers:[],skip:false,n:0,flipped:0,pull:[]};
+function rT(fn,ms){if(RIP.skip){fn();return}RIP.timers.push(setTimeout(fn,ms))}
+function ripFlow(pulled,kind){
+ S.ripping=true;S.lastPull=pulled;RIP={timers:[],skip:false,n:pulled.length,flipped:0,pull:pulled};
+ const crate=kind==='crate';
+ const rip=$('#rip');rip.innerHTML='<div class="ripstage" id="stg"></div><div class="riphint" id="rhint">TAP THE PACK TO RIP IT</div><button class="ripskip" id="ripskip">skip &raquo;</button>';rip.classList.add('on');
  const stg=$('#stg');
- stg.innerHTML='<div class="packwrap" id="pk"><div class="half top" style="position:absolute;left:-2px;right:-2px;top:-10px;height:48px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,#8E3320 0 8px,#B9482F 8px 16px)"></div>'
- +'<div class="half bot" style="position:absolute;inset:0;border:2px solid var(--ink);background:linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F);box-shadow:6px 6px 0 rgba(0,0,0,.4)">'
- +'<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 3px,transparent 3px 9px);mix-blend-mode:overlay"></div>'
- +'<div style="position:absolute;top:56px;left:0;right:0;text-align:center;color:var(--mustard);font-weight:700;font-size:10px;letter-spacing:.3em">FRESH PRINT · SET 01</div>'
- +'<div style="position:absolute;top:86px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:52px;letter-spacing:.08em;text-shadow:3px 3px 0 rgba(0,0,0,.35)">HITS</div>'
- +'<div style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--mustard);border:2px solid var(--ink);padding:3px 10px;font-weight:700;font-size:11px">5 CARDS INSIDE</div>'
- +'<div class="tearline" style="top:44px"></div></div></div>';
- const go=()=>{
-  SFX.tear();$('#pk').classList.add('ripped');
-  document.querySelector('.riphint').textContent='...';
-  setTimeout(()=>fanOut(pulled),480);
- };
+ const bg=crate?'linear-gradient(160deg,#4A3A2A,#2E211A 60%,#4A3A2A)':'linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F)';
+ const topbg=crate?'repeating-linear-gradient(90deg,#3A2E22 0 8px,#5A4632 8px 16px)':'repeating-linear-gradient(90deg,#8E3320 0 8px,#B9482F 8px 16px)';
+ stg.innerHTML='<div class="packwrap" id="pk">'
+  +'<div class="half top" style="position:absolute;left:-2px;right:-2px;top:-10px;height:48px;border:2px solid var(--ink);background:'+topbg+';z-index:2"></div>'
+  +'<div class="half bot" style="position:absolute;inset:0;border:2px solid var(--ink);background:'+bg+';box-shadow:6px 6px 0 rgba(0,0,0,.4)">'
+  +'<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 3px,transparent 3px 9px);mix-blend-mode:overlay"></div>'
+  +'<div style="position:absolute;top:56px;left:0;right:0;text-align:center;color:var(--mustard);font-weight:700;font-size:10px;letter-spacing:.3em">'+(crate?'THE CRATE &middot; SET 01':'FRESH PRINT &middot; SET 01')+'</div>'
+  +'<div style="position:absolute;top:86px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:52px;letter-spacing:.08em;text-shadow:3px 3px 0 rgba(0,0,0,.35)">'+(crate?'CRATE':'HITS')+'</div>'
+  +'<div style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--mustard);border:2px solid var(--ink);padding:3px 10px;font-weight:700;font-size:11px">'+(pulled.length+' CARDS INSIDE')+'</div>'
+  +'<div class="tearline" style="top:44px"></div>'
+  +'<div class="pkrays" id="pkrays"></div>'
+  +'</div></div>';
+ $('#ripskip').onclick=skipRip;
+ let gone=false;const go=()=>{if(gone)return;gone=true;doRip()};
+ $('#pk').addEventListener('pointerdown',go,{once:true});
  $('#pk').addEventListener('click',go,{once:true});
- setTimeout(()=>{const p=$('#pk');if(p&&!p.classList.contains('ripped'))p.addEventListener('click',go,{once:true})},100);
+ rT(()=>{const p=$('#pk');if(p){p.addEventListener('pointerdown',go,{once:true});p.addEventListener('click',go,{once:true})}},150);
 }
+function doRip(){
+ const pk=$('#pk');const sk=$('#ripskip');if(sk)sk.style.display='none';
+ if(!pk){fanOut(S.lastPull);return}
+ SFX.tear();pk.classList.add('shake');
+ $('#rhint').textContent='';
+ rT(()=>{pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on');SFX.foil();confetti(RIP.n>5?18:10);flash('rgba(255,244,214,.25)')},430);
+ rT(()=>fanOut(S.lastPull),1120);
+}
+function skipRip(){
+ RIP.skip=true;RIP.timers.forEach(clearTimeout);RIP.timers=[];
+ const sk=$('#ripskip');if(sk)sk.style.display='none';
+ const pk=$('#pk');if(pk){pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on')}
+ fanOut(S.lastPull);
+}
+function flash(col){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:'+col+';z-index:999;pointer-events:none;opacity:1;transition:opacity .55s';document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity='0');setTimeout(()=>f.remove(),650)}
 function fanOut(pulled){
- const stg=$('#stg');stg.innerHTML='<div class="fan" id="fan"></div>';
- document.querySelector('.riphint').textContent='TAP EACH CARD TO FLIP IT';
- const fan=$('#fan');let flipped=0;
+ const stg=$('#stg');const old=$('#pkrays');if(old)old.remove();
+ stg.innerHTML='<div class="fan" id="fan"></div>';
+ $('#rhint').textContent='TAP EACH CARD TO FLIP IT';
+ const fan=$('#fan');const n=pulled.length;const mid=(n-1)/2;
  pulled.forEach((inst,i)=>{
   const w=document.createElement('div');w.className='fc';
-  w.style.transform='translate(-50%,-50%) rotate('+((i-2)*7)+'deg) translateX('+((i-2)*58)+'px) translateY('+(Math.abs(i-2)*6)+'px)';
+  w.style.transform='translate(-50%,-50%) rotate('+((i-mid)*5)+'deg) scale(.3)';
   w.style.zIndex=String(10-i);
   const back=document.createElement('div');back.className='cardback';w.appendChild(back);
-  w.onclick=()=>{
-   if(w.classList.contains('flipped'))return;
-   const prevs=[...fan.querySelectorAll('.fc.flipped')];
-   w.classList.add('flipped');w.innerHTML='';
-   prevs.forEach((el,k)=>{el.style.transform='translate(-50%,-50%) translateY(148px) translateX('+(-124+k*62)+'px) scale(.42) rotate('+((k-2)*3)+'deg)';el.style.zIndex=String(2+k)});
-   w.style.zIndex='30';
-   w.style.transition='transform .4s cubic-bezier(.2,.9,.3,1.2)';
-   w.style.transform='translate(-50%,-50%) translateY(-8px) scale(1.18)';
-   const def=S.byId[inst.i];
-   w.appendChild(cardEl(inst,def,{big:true}));
-   if(inst.f==='LIM'){SFX.fanfare();confetti(52);const s=document.createElement('div');s.className='stamp';s.textContent='LIMITED';w.appendChild(s)}
-   else if(inst.f==='HOLO'){SFX.glow();confetti(34)}
-   else if(inst.f==='FOIL'){SFX.foil()}
-   else SFX.flip();
-   flipped++;
-   if(flipped===pulled.length)setTimeout(endRip,900);
-  };
+  w.onclick=()=>flipCard(w,inst,fan,n);
   fan.appendChild(w);
-  setTimeout(()=>{w.style.transform='translate(-50%,-50%) rotate('+((i-2)*9)+'deg) translateX('+((i-2)*58)+'px) translateY('+(Math.abs(i-2)*10)+'px)';SFX.click()},80*i+150);
+  const fin='translate(-50%,-50%) rotate('+((i-mid)*9)+'deg) translateX('+((i-mid)*60)+'px) translateY('+(Math.abs(i-mid)*10)+'px)';
+  rT(()=>{w.style.transition='transform .5s cubic-bezier(.2,.9,.3,1.4)';w.style.transform=fin;SFX.click()},RIP.skip?0:(i*115+120));
  });
+}
+function flipCard(w,inst,fan,n){
+ if(w.classList.contains('flipped'))return;
+ w.classList.add('flipped');w.innerHTML='';
+ const prevs=[...fan.querySelectorAll('.fc.flipped')].filter(x=>x!==w);
+ prevs.forEach((el,k)=>{el.style.transition='transform .45s cubic-bezier(.2,.9,.3,1.2)';el.style.transform='translate(-50%,-50%) translateY(150px) translateX('+(-130+k*64)+'px) scale(.4) rotate('+((k-2)*3)+'deg)';el.style.zIndex=String(2+k)});
+ w.style.zIndex='30';
+ w.style.transition='transform .45s cubic-bezier(.2,.9,.3,1.25)';
+ w.style.transform='translate(-50%,-50%) translateY(-10px) scale(1.2) rotate(-2deg)';
+ const def=S.byId[inst.i];
+ w.appendChild(cardEl(inst,def,{big:true}));
+ finFx(inst.f,w);
+ RIP.flipped++;
+ if(RIP.flipped===n)rT(endRip,900);
+}
+function finFx(f,w){
+ if(f==='LIM'){SFX.fanfare();confetti(80);flash('rgba(255,214,120,.35)');const s=document.createElement('div');s.className='stamp';s.textContent='LIMITED';w.appendChild(s)}
+ else if(f==='GOLD'){SFX.fanfare();confetti(70);flash('rgba(255,214,120,.3)');const s=document.createElement('div');s.className='stamp';s.textContent='GOLD';w.appendChild(s)}
+ else if(f==='PRISM'){SFX.glow();confetti(48);flash('rgba(255,255,255,.5)')}
+ else if(f==='NEON'){SFX.glow();flash('rgba(35,240,200,.35)')}
+ else if(f==='HOLO'){SFX.glow();confetti(34)}
+ else if(f==='SKETCH'){confetti(18)}
+ else if(f==='FOIL'){SFX.foil()}
+ else SFX.flip();
 }
 function endRip(){
  const rip=$('#rip');
@@ -944,11 +1006,39 @@ function endRip(){
  $('#donerip').onclick=()=>{rip.classList.remove('on');rip.innerHTML='';S.ripping=false;renderViews();show('binder');SFX.click()};
 }
 function pulled_best(){
- const order={LIM:3,HOLO:2,FOIL:1,BASE:0};
+ const order={BASE:0,FOIL:1,SKETCH:2,HOLO:3,PRISM:4,GOLD:5,NEON:6,LIM:7};
  let best=null;S.lastPull.forEach(c=>{if(!best||order[c.f]>order[best.f])best=c});
  if(!best)return{msg:'Cards are in the binder.'};
- const lbl={BASE:'A solid base',FOIL:'A FOIL',HOLO:'A HOLO',LIM:'A LIMITED'};
+ const lbl={BASE:'A solid base',FOIL:'A FOIL',SKETCH:'A SKETCH',HOLO:'A HOLO',PRISM:'A PRISM',GOLD:'A GOLD',NEON:'A NEON',LIM:'A LIMITED'};
  return{msg:lbl[best.f]+': '+S.byId[best.i].n+' #'+String(best.n).padStart(3,'0')+'/'+FINMAX[best.f]}}
+/* ---- admin desk ---- */
+async function renderAdmin(){
+ const el=$('#app .v-admin');
+ if(!S.me||!S.me.admin){el.innerHTML='<div class="h2row"><h2>Admin Desk</h2></div><p class="small">Not authorized.</p>';return}
+ el.innerHTML='<div class="h2row"><h2>Admin Desk</h2></div><p class="small">Opening the ledger...</p>';
+ try{
+  const j=await api('/api/admin/panel');S.adUsers=j.users;
+  el.innerHTML='<div class="h2row"><h2>Admin Desk</h2></div><p class="small">'+j.users.length+' collectors on the books. Tap a row to edit.</p><div id="adlist">'+j.users.map(u=>'<button class="adrow" data-n="'+esc(u.name)+'">'+esc(u.name)+' &mdash; &cent;'+u.credit+' &middot; '+u.cards+' cards &middot; luck '+u.luck+'</button>').join('')+'</div><div id="aded"></div>';
+  $('#adlist').querySelectorAll('.adrow').forEach(b=>b.onclick=()=>adminEdit(b.dataset.n));
+ }catch(e){el.innerHTML+='<p class="small">'+esc(e.message)+'</p>'}
+}
+async function adminEdit(name){
+ const u=(S.adUsers||[]).find(x=>x.name===name);if(!u)return;
+ const ed=$('#aded');if(!ed)return;
+ ed.innerHTML='<div class="adedit"><h4 style="font-family:Anton">'+esc(name)+'</h4>'
+  +'<div class="row"><label class="small">Credit</label><input id="adc" type="number" value="'+u.credit+'" style="width:110px"><button class="btn small teal" id="adcs">Set credit</button></div>'
+  +'<div class="row"><label class="small">Luck</label><input id="adl" type="number" step="0.1" value="'+u.luck+'" style="width:110px"><button class="btn small teal" id="adls">Set luck</button></div>'
+  +'<div class="row"><label class="small">Grant card</label><select id="adcard">'+S.cards.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(c=>'<option value="'+c.id+'">'+esc(c.n)+'</option>').join('')+'</select><select id="adfin">'+FINS.map(f=>'<option>'+f+'</option>').join('')+'</select><button class="btn small red" id="adgr">Grant</button></div>'
+  +'<div class="row" id="adcards"><span class="small">Loading cards...</span></div></div>';
+ const cards=await api('/api/admin/user?name='+encodeURIComponent(name));
+ const cl=$('#adcards');
+ cl.innerHTML='<span class="small">'+(cards.col.cards.length)+' cards: </span>'+cards.col.cards.slice(0,80).map(c=>'<button class="btn small" data-uid="'+c.uid+'" style="margin:2px">'+esc(S.byId[c.i]?S.byId[c.i].n:c.i)+' &middot; '+FINLBL[c.f]+' #'+String(c.n).padStart(3,'0')+' &times;</button>').join('');
+ cl.querySelectorAll('button[data-uid]').forEach(b=>b.onclick=async()=>{
+  try{await api('/api/admin/edit','POST',{name:name,remove:b.dataset.uid});toast('Removed.');adminEdit(name)}catch(e){toast(e.message)}});
+ $('#adcs').onclick=async()=>{try{await api('/api/admin/edit','POST',{name:name,credit:+$('#adc').value});toast('Credit set.');renderAdmin()}catch(e){toast(e.message)}};
+ $('#adls').onclick=async()=>{try{await api('/api/admin/edit','POST',{name:name,luck:+$('#adl').value});toast('Luck set.');renderAdmin()}catch(e){toast(e.message)}};
+ $('#adgr').onclick=async()=>{try{const j=await api('/api/admin/edit','POST',{name:name,add:{i:$('#adcard').value,f:$('#adfin').value}});toast('Granted.');adminEdit(name)}catch(e){toast(e.message)}};
+}
 /* ============ go ============ */
 boot();
 </script>
