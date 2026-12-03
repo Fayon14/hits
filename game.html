@@ -72,11 +72,13 @@ button{font-family:inherit}
 .card{position:relative;width:var(--cw,168px);aspect-ratio:5/7;background:#EFE6D4;border:2px solid var(--ink);border-radius:9px;box-shadow:4px 5px 0 rgba(30,27,22,.28);overflow:hidden;user-select:none;flex:none}
 .card .art{position:absolute;inset:0}
 .card .art svg{display:block;width:100%;height:100%}
-.card .cname{position:absolute;left:6px;right:6px;bottom:26px;font-family:Anton;font-size:13.5px;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 6px var(--paper)}
-.card .ckw{position:absolute;left:6px;right:6px;bottom:15px;font-size:8px;line-height:1.15;color:var(--ink);opacity:.85;text-shadow:0 0 3px var(--paper)}
-.card .cstats{position:absolute;right:6px;bottom:4px;font-size:12px;font-weight:700;background:var(--ink);color:var(--paper);padding:1px 6px;border-radius:4px}
+.cplate{position:absolute;left:0;right:0;bottom:0;background:rgba(243,238,227,.95);border-top:2px solid var(--ink);padding:3px 7px 4px;min-height:34px}
+.card .cname.sn{font-size:10px;letter-spacing:.01em}
+.card .cname{font-family:Anton;font-size:12px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+.card .ckw{font-size:7.5px;line-height:1.2;color:var(--ink);opacity:.85;max-height:19px;overflow:hidden}
+.card .cstats{position:absolute;right:5px;top:-10px;font-size:11px;font-weight:700;background:var(--ink);color:var(--paper);padding:1px 7px;border-radius:4px;box-shadow:1px 1px 0 rgba(30,27,22,.5)}
+.card .cserial{position:absolute;right:7px;bottom:3px;font-size:7px;font-weight:700;letter-spacing:.03em;opacity:.75}
 .card .ccost{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--paper);border:2px solid var(--ink);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 rgba(30,27,22,.4)}
-.card .cserial{position:absolute;left:6px;bottom:4px;font-size:7.5px;font-weight:700;letter-spacing:.04em;opacity:.8}
 .card .cfin{position:absolute;right:6px;top:6px;font-size:8px;font-weight:700;padding:2px 5px;border:1.5px solid var(--ink);background:var(--paper);transform:rotate(3deg)}
 .card .cgrade{position:absolute;left:50%;transform:translateX(-50%) rotate(-6deg);top:34%;font-family:Anton;font-size:15px;color:var(--red);border:2px solid var(--red);padding:1px 7px;opacity:.92;pointer-events:none}
 /* finishes */
@@ -138,7 +140,7 @@ button{font-family:inherit}
 .packwrap.ripped .half.bot{transform:translate(26px,150px) rotate(14deg);opacity:0}
 .fan{position:relative;width:100%;height:100%}
 .fan .fc{position:absolute;left:50%;top:50%;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
-.fan .fc .card{--cw:190px;cursor:pointer}
+.fan .fc .card{--cw:158px;cursor:pointer}
 .flipped .fc .card{animation:flipin .4s ease-out}
 @keyframes flipin{0%{transform:rotateY(90deg) scale(.8)}100%{transform:none}}
 .cardback{width:190px;aspect-ratio:5/7;border-radius:9px;border:2px solid var(--ink);background:
@@ -212,12 +214,11 @@ function cardEl(inst,def,opts){
  d.className='card f-'+inst.f+(opts.big?' big':'')+(opts.mini?' mini':'');
  if(opts.tilt)d.style.setProperty('--r',((Math.random()*6-3).toFixed(1))+'deg'),d.style.transform='rotate('+d.style.getPropertyValue('--r')+')';
  d.innerHTML='<div class="art">'+cardArt(def,inst,opts)+'</div>'
-  +'<div class="cname">'+esc(def.n)+'</div>'
-  +'<div class="ckw">'+esc(def.ab)+'</div>'
+  +'<div class="cplate"><div class="cname'+(def.n.length>15?' sn':'')+'">'+esc(def.n)+'</div><div class="ckw">'+esc(def.ab)+'</div>'
   +'<div class="cstats">'+(def.a+(inst.g||0))+'<span style="opacity:.6">/</span>'+(def.h+(inst.g||0))+'</div>'
+  +'<div class="cserial">#'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</div></div>'
   +'<div class="ccost">'+def.c+'</div>'
   +(inst.f!=='BASE'?'<div class="cfin">'+FINLBL[inst.f]+'</div>':'')
-  +'<div class="cserial">#'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</div>'
   +(inst.g?'<div class="cgrade">PSA '+(8.5+inst.g*0.5).toFixed(1)+'</div>':'');
  if(opts.tap)d.addEventListener('click',opts.tap);
  return d;
@@ -226,6 +227,7 @@ function ownedCount(cid){return S.col.cards.filter(c=>c.i===cid).length}
 function dupeCount(inst){return S.col.cards.filter(c=>c.i===inst.i&&c.uid!==inst.uid).length}
 /* ---- top bar + nav ---- */
 function renderTop(){
+ const prev=$('#app .top');if(prev)prev.remove();
  const el=$('#app');const top=document.createElement('div');top.className='top';
  top.innerHTML='<div class="logo" id="lg">HIT<i>S</i></div><div class="sp"></div>'
   +(S.me?'<div class="tag" title="store credit">'+money(S.me.credit)+'</div><button class="gearbtn" id="gear" aria-label="settings">\u2699</button>':'');
@@ -375,8 +377,8 @@ function cardArt(def,inst,opts){
   +'<path d="M'+X(-12)+' '+Y(20)+' L'+X(-18)+' '+Y(30)+'" '+sw(3)+' stroke-linecap="round"/><path d="M'+X(12)+' '+Y(20)+' L'+X(19)+' '+Y(27)+'" '+sw(3)+' stroke-linecap="round"/>'
   +'<rect x="'+X(14)+'" y="'+Y(24)+'" width="'+SS(9)+'" height="'+SS(6)+'" rx="1" fill="'+PPR+'" transform="rotate(14 '+X(18)+' '+Y(27)+')"/></g>');
  }else if(def.fig==='ghost'){
-  const wob=[];for(let i=0;i<=5;i++)wob.push((i%2?' Q':' L')+(cx-13+((i+1)*(26/6))*s).toFixed(1)+' '+(cy+20*s+(i%2?4:-2)).toFixed(1));
-  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+PPR+'"><path d="M'+X(-13)+' '+Y(16)+' L'+X(-13)+' '+Y(2)+' Q'+cx+' '+Y(-16)+' '+X(13)+' '+Y(2)+' L'+X(13)+' '+Y(16)+wob.join('')+' L'+X(-13)+' '+Y(16)+' Z"/>'
+  const wob=[];for(let i=1;i<=6;i++){const xr=13-i*(26/6),x=X(xr),yl=(cy+20*s-2).toFixed(1),yd=(cy+20*s+4).toFixed(1);if(i%2)wob.push(' Q'+((cx+((xr+(xr+(26/6)))/2)*s)).toFixed(1)+' '+yd+' '+x+' '+yd);else wob.push(' L'+x+' '+yl);}
+  twin('<g stroke="'+INK+'" '+sw(1.6)+' fill="'+PPR+'"><path d="M'+X(-13)+' '+Y(16)+' L'+X(-13)+' '+Y(2)+' Q'+cx+' '+Y(-16)+' '+X(13)+' '+Y(2)+' L'+X(13)+' '+Y(16)+wob.join('')+' Z"/>'
   +'<ellipse cx="'+X(-4)+'" cy="'+Y(4)+'" rx="'+SS(2.6)+'" ry="'+SS(3.4)+'" fill="'+INK+'" stroke="none"/><circle cx="'+X(5)+'" cy="'+Y(6)+'" r="'+SS(1.8)+'" fill="'+INK+'" stroke="none"/>'
   +'<ellipse cx="'+cx+'" cy="'+Y(12)+'" rx="'+SS(3)+'" ry="'+SS(2)+'" fill="'+P.p2+'" stroke="none" opacity=".7"/></g>');
  }else if(def.fig==='golem'){
@@ -428,6 +430,7 @@ function cardArt(def,inst,opts){
  +'<rect width="100" height="140" fill="'+P.bg+'"/>'
  +'<rect x="0" y="0" width="100" height="140" fill="'+P.bg+'" filter="url(#g'+def.si+')"/>'
  +rays+scene
+ +'<ellipse cx="'+cx+'" cy="'+Y(34)+'" rx="'+SS(16)+'" ry="'+SS(3.4)+'" fill="'+INK+'" opacity=".13"/>'
  +'<g transform="rotate('+rot+' '+cx+' '+cy+')">'+figOff+fig+'</g>'
  +dots
  +'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+INK+'" stroke-width="2.4" rx="5"/>'
@@ -736,12 +739,15 @@ function fanOut(pulled){
  const fan=$('#fan');let flipped=0;
  pulled.forEach((inst,i)=>{
   const w=document.createElement('div');w.className='fc';
-  w.style.transform='translate(-50%,-50%) rotate('+((i-2)*7)+'deg) translateX('+((i-2)*42)+'px) translateY('+(Math.abs(i-2)*6)+'px)';
+  w.style.transform='translate(-50%,-50%) rotate('+((i-2)*7)+'deg) translateX('+((i-2)*58)+'px) translateY('+(Math.abs(i-2)*6)+'px)';
   w.style.zIndex=String(10-i);
   const back=document.createElement('div');back.className='cardback';w.appendChild(back);
   w.onclick=()=>{
    if(w.classList.contains('flipped'))return;
    w.classList.add('flipped');w.innerHTML='';
+   w.style.zIndex='1';
+   w.style.transition='transform .4s cubic-bezier(.2,.9,.3,1.2)';
+   w.style.transform='translate(-50%,-40%) rotate(0deg) translateY(120px) scale(1.22)';
    const def=S.byId[inst.i];
    w.appendChild(cardEl(inst,def,{big:true}));
    if(inst.f==='LIM'){SFX.fanfare();confetti();const s=document.createElement('div');s.className='stamp';s.textContent='LIMITED';w.appendChild(s)}
@@ -752,7 +758,7 @@ function fanOut(pulled){
    if(flipped===pulled.length)setTimeout(endRip,900);
   };
   fan.appendChild(w);
-  setTimeout(()=>{w.style.transform='translate(-50%,-50%) rotate('+((i-2)*9)+'deg) translateX('+((i-2)*46)+'px) translateY('+(Math.abs(i-2)*10)+'px)';SFX.click()},80*i+150);
+  setTimeout(()=>{w.style.transform='translate(-50%,-50%) rotate('+((i-2)*9)+'deg) translateX('+((i-2)*58)+'px) translateY('+(Math.abs(i-2)*10)+'px)';SFX.click()},80*i+150);
  });
 }
 function endRip(){
