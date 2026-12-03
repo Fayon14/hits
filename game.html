@@ -163,7 +163,40 @@ input.inp,select.inp{width:100%;border:2px solid var(--ink);background:#fff;padd
 code.k{background:var(--ink);color:var(--mustard);padding:2px 7px;font-size:13px;letter-spacing:.1em}
 details{border:2px solid var(--ink);background:var(--paper2);padding:10px;margin-bottom:10px}
 summary{font-weight:700;cursor:pointer;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+/* ---------- v1.4: work board, market, tape ---------- */
+.pocket{position:relative}
+.valbadge{position:absolute;top:-7px;right:-7px;z-index:5;background:var(--mustard);border:2px solid var(--ink);font:700 10px 'Space Mono',monospace;padding:2px 5px;box-shadow:2px 2px 0 rgba(30,27,22,.45);pointer-events:none;animation:badgein .25s ease-out}
+@keyframes badgein{0%{transform:scale(.4) rotate(-10deg);opacity:0}100%{transform:scale(1) rotate(-2deg);opacity:1}}
+.valbadge span{margin-left:3px}
+.valbadge .up{color:#1F6B3A}.valbadge .dn{color:#C94F38}
+.tape{border:2px solid var(--ink);background:var(--ink);overflow:hidden;margin-bottom:14px;box-shadow:3px 3px 0 rgba(30,27,22,.3)}
+.tapemove{white-space:nowrap;padding:7px 0;font:700 12px 'Space Mono',monospace;letter-spacing:.06em;color:var(--mustard);display:inline-block;animation:tapemove 16s linear infinite}
+@keyframes tapemove{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.jobcard{border:2px solid var(--ink);background:var(--paper2);padding:12px 14px;margin-bottom:12px;box-shadow:3px 3px 0 rgba(30,27,22,.25);position:relative}
+.jobtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.jobcard .pay{font:700 14px 'Space Mono',monospace;color:#1F6B3A}
+.jobcard.onshift{background:#fff;animation:onshiftglow 2.4s ease-in-out infinite}
+@keyframes onshiftglow{50%{box-shadow:3px 3px 0 rgba(62,142,139,.55)}}
+.shiftbar{height:12px;border:2px solid var(--ink);background:var(--paper2);margin:10px 0 4px}
+#shiftfill{height:100%;background:var(--teal);width:0;transition:width 1s linear}
+.stamp.paid{font-size:22px;top:30%}
+.mktrow{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ask{font:700 13px 'Space Mono',monospace;color:var(--red);margin-left:auto}
 @media(max-width:640px){.deckrow{grid-template-columns:repeat(4,1fr)}.card{--cw:126px}}
+
+@keyframes vin{0%{opacity:0;transform:translateX(18px)}100%{opacity:1;transform:none}}
+.view.vin{animation:vin .32s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pin{0%{opacity:0;transform:translateY(12px) rotate(-1.5deg)}100%{opacity:1;transform:none}}
+.grid9 .pocket,#joblist .jobcard,.v-market .trow{animation:pin .42s both}
+.grid9 .pocket:nth-child(2),#joblist .jobcard:nth-child(2),.v-market .trow:nth-child(2){animation-delay:.05s}
+.grid9 .pocket:nth-child(3),#joblist .jobcard:nth-child(3),.v-market .trow:nth-child(3){animation-delay:.1s}
+.grid9 .pocket:nth-child(4),#joblist .jobcard:nth-child(4),.v-market .trow:nth-child(4){animation-delay:.15s}
+.grid9 .pocket:nth-child(5),#joblist .jobcard:nth-child(5),.v-market .trow:nth-child(5){animation-delay:.2s}
+.grid9 .pocket:nth-child(6),#joblist .jobcard:nth-child(6),.v-market .trow:nth-child(6){animation-delay:.25s}
+.grid9 .pocket:nth-child(7),#joblist .jobcard:nth-child(7),.v-market .trow:nth-child(7){animation-delay:.3s}
+.grid9 .pocket:nth-child(8),#joblist .jobcard:nth-child(8),.v-market .trow:nth-child(8){animation-delay:.35s}
+@keyframes tagbump{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(1.5deg)}100%{transform:scale(1)}}
+.tag.bump{animation:tagbump .45s}
 </style>
 </head>
 <body>
@@ -176,7 +209,7 @@ summary{font-weight:700;cursor:pointer;font-size:13px;text-transform:uppercase;l
 'use strict';
 /* ============ HITS · the pack game · client ============ */
 const API='https://hits.fayon14.workers.dev';
-const FAC={FM:{n:'Flea Market',c:'#8C5A2B'},BS:{n:'Board Shop',c:'#4A6B8A'},AC:{n:'Arcade',c:'#7A3E8A'},DI:{n:'Drive-In',c:'#8A3E4A'}};
+const FAC={FM:{n:'Flea Market',c:'#8C5A2B'},BS:{n:'Board Shop',c:'#4A6B8A'},AC:{n:'Arcade',c:'#7A3E8A'},DI:{n:'Drive-In',c:'#8A3E4A'},RS:{n:'Record Shop',c:'#A3661F'},DN:{n:'Night Diner',c:'#3E8E8B'}};
 const FINS=['BASE','FOIL','HOLO','LIM'];
 const FINLBL={BASE:'BASE',FOIL:'FOIL',HOLO:'HOLO',LIM:'LIMITED'};
 const FINMAX={BASE:999,FOIL:250,HOLO:100,LIM:50};
@@ -194,17 +227,22 @@ const Store={ok:(function(){try{localStorage.setItem('__t','1');localStorage.rem
 /* ---- state ---- */
 const S={auth:null,me:null,cards:[],byId:{},col:{cards:[],deck:[]},view:'counter',fa:'ALL',fin:'ALL',page:0,deckDraft:null,ripping:false};
 /* ---- api ---- */
+let inflight=0;
 async function api(path,method,body){
- const o={method:method||'GET',headers:{}};
- if(S.auth&&S.auth.token)o.headers['Authorization']='Bearer '+S.auth.token;
- if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
- let r;try{r=await fetch(API+path,o)}catch(e){toast('No connection. Reopen when you have internet.');throw e}
- if(r.status===401){logout(true);throw new Error('session expired')}
- const j=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(j.error||('error '+r.status));
- return j;
+ if(method&&method!=='GET'&&inflight){toast('Hang on, one at a time.');throw new Error('busy')}
+ if(method&&method!=='GET')inflight++;
+ try{
+  const o={method:method||'GET',headers:{}};
+  if(S.auth&&S.auth.token)o.headers['Authorization']='Bearer '+S.auth.token;
+  if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  let r;try{r=await fetch(API+path,o)}catch(e){toast('No connection. Reopen when you have internet.');throw e}
+  if(r.status===401){logout(true);throw new Error('session expired')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('error '+r.status));
+  return j;
+ }finally{if(method&&method!=='GET')inflight--}
 }
-function logout(silent){S.auth=null;Store.set('hits_auth',null);S.me=null;S.col={cards:[],deck:[]};renderNav();show('title');if(!silent)toast('Signed out. Your binder is safe on the server.')}
+function logout(silent){S.auth=null;Store.set('hits_auth',null);S.me=null;S._cShown=null;S.col={cards:[],deck:[]};renderNav();show('title');if(!silent)toast('Signed out. Your binder is safe on the server.')}
 /* ---- hashing for the secret (login screen only) ---- */
 async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 /* ---- card DOM ---- */
@@ -225,21 +263,40 @@ function cardEl(inst,def,opts){
 }
 function ownedCount(cid){return S.col.cards.filter(c=>c.i===cid).length}
 function dupeCount(inst){return S.col.cards.filter(c=>c.i===inst.i&&c.uid!==inst.uid).length}
+/* ---- economy: live shop values ---- */
+async function loadEcon(force){if(!S.econ||force||Date.now()-S.econ.at>90000){try{const e=await api('/api/econ');e.at=Date.now();S.econ=e}catch(e){}}return S.econ}
+const FINMULT={BASE:1,FOIL:1.7,HOLO:2.6,LIM:4.5};
+function priceOf(inst){if(!S.econ||!S.econ.p||!S.econ.p[inst.i])return null;return Math.max(5,Math.round(S.econ.p[inst.i]*FINMULT[inst.f]/5)*5)}
+function moverLabel(id,dir){const d=(S.econ&&S.econ.d[id])||0;return esc(S.byId[id]?S.byId[id].n:id)+' '+(dir>0?'\u25B2':'\u25BC')+Math.abs(d)+'%'}
 /* ---- top bar + nav ---- */
 function renderTop(){
  const prev=$('#app .top');if(prev)prev.remove();
  const el=$('#app');const top=document.createElement('div');top.className='top';
  top.innerHTML='<div class="logo" id="lg">HIT<i>S</i></div><div class="sp"></div>'
-  +(S.me?'<div class="tag" title="store credit">'+money(S.me.credit)+'</div><button class="gearbtn" id="gear" aria-label="settings">\u2699</button>':'');
+  +(S.me?'<div class="tag" title="store credit"></div><button class="gearbtn" id="gear" aria-label="settings">\u2699</button>':'');
  el.prepend(top);
+ if(S.me)setCredit(S.me.credit);
  $('#lg').onclick=()=>show(S.me?'counter':'title');
  const g=$('#gear');if(g)g.onclick=settingsModal;
+}
+function setCredit(n){
+ const el=$('#app .tag');
+ if(!el){S._cShown=n;return}
+ const from=(S._cShown==null)?n:S._cShown;
+ S._cShown=n;
+ if(from===n){el.textContent=money(n);return}
+ const t0=performance.now(),dur=Math.min(950,320+Math.abs(n-from)*5);
+ el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+ const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+  el.textContent=money(Math.round(from+(n-from)*e));
+  if(p<1)requestAnimationFrame(step);else el.textContent=money(n)};
+ requestAnimationFrame(step);
 }
 function renderNav(){
  const nav=$('#nav');
  if(!S.me){nav.hidden=true;return}
  nav.hidden=false;
- const items=[['counter','COUNTER'],['binder','BINDER'],['deck','DECK'],['trades','TRADES'],['duel','DUEL']];
+ const items=[['counter','COUNTER'],['binder','BINDER'],['deck','DECK'],['trades','TRADES'],['work','WORK'],['market','MARKET'],['duel','DUEL']];
  nav.innerHTML=items.map(x=>'<button data-v="'+x[0]+'" class="'+(S.view===x[0]?'on':'')+'"><span class="lab">'+x[1]+'</span>'+(x[0]==='duel'?'<span class="soon">soon</span>':'')+'</button>').join('');
  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 }
@@ -247,7 +304,7 @@ function ensureView(v){
  let el=$('#app .v-'+v);
  if(!el)el=hView(v,'');
  if(v==='title')renderTitle();
- else if(S.me){if(v==='counter')renderCounter();else if(v==='binder')renderBinder();else if(v==='deck')renderDeck();else if(v==='trades')renderTrades();else if(v==='duel')renderDuel();}
+ else if(S.me){if(v==='counter')renderCounter();else if(v==='binder')renderBinder();else if(v==='deck')renderDeck();else if(v==='trades')renderTrades();else if(v==='duel')renderDuel();else if(v==='work')renderJobs();else if(v==='market')renderMarket();}
  return el;
 }
 function show(v){
@@ -256,6 +313,7 @@ function show(v){
  renderNav();
  const target=ensureView(v);
  target.classList.add('on');
+ target.classList.remove('vin');void target.offsetWidth;target.classList.add('vin');
  window.scrollTo(0,0);
 }
 /* ---- boot ---- */
@@ -322,6 +380,8 @@ const SFX=(function(){
   stamp(){const t=ac().currentTime;tone(t,120,.14,.5,'sine',52);noise(t,.07,.3,180,700,1,.07);noise(t+.14,.12,.12,500,1800,1,.12)},
   coin(){const t=ac().currentTime;tone(t,920,.09,.22,'square');tone(t+.09,1240,.14,.2,'square');tone(t+.2,1560,.18,.16,'square')},
   mail(){const t=ac().currentTime;tone(t,140,.09,.45,'sine',90);noise(t,.06,.2,400,1400,1,.06);tone(t+.16,120,.12,.5,'sine',70);noise(t+.4,.5,.2,600,2400,.8,.5)},
+  drawer(){const t=ac().currentTime;tone(t,1318,.5,.12,'sine');tone(t+.02,1975,.4,.08,'sine');noise(t+.1,.16,.5,200,800,.7,.12);noise(t+.3,.12,.3,1000,3000,1.4,.1)},
+  clock(){const t=ac().currentTime;tone(t,180,.07,.4,'square');noise(t+.04,.05,.35,1800,5200,2,.05);tone(t+.12,120,.1,.45,'sine',60)},
   glow(){const t=ac().currentTime;[880,1108,1318,1660,2093].forEach((f,i)=>tone(t+i*.07,f,.5,.09,'sine'))},
   fanfare(){const t=ac().currentTime;[523,659,784,1046,784,1046].forEach((f,i)=>{tone(t+i*.13,f,.22,.2,'triangle');tone(t+i*.13,f/2,.22,.12,'sine')});noise(t+.8,.7,.2,2000,8000,.7,.7)},
   whoosh(){const t=ac().currentTime;noise(t,.4,.3,200,3600,.6,.4)},
@@ -333,7 +393,7 @@ document.addEventListener('pointerdown',()=>SFX.unlock(),{once:true});
  Every card gets its own artwork, grown from a seed: a faction scene, a
  sunburst, a figure built from print shapes, halftone dots, and a slight
  misregistration so it reads as ink on paper, not clipart. */
-const FPAL={FM:{bg:'#EADCBF',p1:'#8C5A2B',p2:'#C94F38'},BS:{bg:'#D9E1E6',p1:'#4A6B8A',p2:'#C94F38'},AC:{bg:'#E4D7EA',p1:'#7A3E8A',p2:'#3E8E8B'},DI:{bg:'#E7D5D3',p1:'#8A3E4A',p2:'#3E8E8B'}};
+const FPAL={FM:{bg:'#EADCBF',p1:'#8C5A2B',p2:'#C94F38'},BS:{bg:'#D9E1E6',p1:'#4A6B8A',p2:'#C94F38'},AC:{bg:'#E4D7EA',p1:'#7A3E8A',p2:'#3E8E8B'},DI:{bg:'#E7D5D3',p1:'#8A3E4A',p2:'#3E8E8B'},RS:{bg:'#F1E2CE',p1:'#A3661F',p2:'#8A3E4A'},DN:{bg:'#E3ECE4',p1:'#3E8E8B',p2:'#C94F38'}};
 function cardArt(def,inst,opts){
  const R=mulberry(def.si*7919+((inst?inst.n:7)*97)+((inst?FINS.indexOf(inst.f):0)+3)*131);
  const P=FPAL[def.fa],INK='#1E1B16',PPR='#F3EEE3';
@@ -355,10 +415,20 @@ function cardArt(def,inst,opts){
  }else if(def.fa==='AC'){
   for(let i=0;i<7;i++)scene+='<rect x="0" y="'+(104+i*5)+'" width="100" height="1.6" fill="'+P.p1+'" opacity="'+(0.14+R()*.2).toFixed(2)+'"/>';
   scene+='<circle cx="50" cy="96" r="9" fill="'+P.p2+'" stroke="'+INK+'" stroke-width="1.6"/><rect x="46" y="88" width="8" height="3" fill="'+INK+'"/>';
- }else{
+ }else if(def.fa==='DI'){
   scene+='<path d="M18 0 L34 96 L30 96 Z" fill="'+P.p2+'" opacity=".3"/><path d="M66 0 L70 96 L74 96 Z" fill="'+P.p2+'" opacity=".22"/>';
   scene+='<path d="M0 132 Q50 116 100 132 L100 140 L0 140 Z" fill="'+P.p1+'" opacity=".35"/>';
   for(let i=0;i<8;i++)scene+='<circle cx="'+(8+R()*84).toFixed(1)+'" cy="'+(8+R()*60).toFixed(1)+'" r=".9" fill="'+PPR+'" opacity="'+(.3+R()*.5).toFixed(2)+'"/>';
+ }
+ else if(def.fa==='RS'){
+  scene+='<rect x="0" y="104" width="100" height="36" fill="'+P.p1+'" opacity=".22"/>';
+  for(let r=0;r<2;r++)for(let i=0;i<5;i++){const x=6+i*19+R()*3,y=108+r*16;scene+='<rect x="'+x+'" y="'+y+'" width="15" height="14" rx="1" fill="'+(i%2?PPR:P.p2)+'" stroke="'+INK+'" stroke-width="1" opacity=".9"/>'}
+  scene+='<circle cx="78" cy="96" r="7" fill="none" stroke="'+INK+'" stroke-width="1.6"/><circle cx="78" cy="96" r="2.2" fill="'+INK+'"/><path d="M85 96 L92 84" stroke="'+INK+'" stroke-width="1.6" stroke-linecap="round"/>';
+ }
+ else{
+  for(let i=0;i<6;i++)for(let j=0;j<3;j++){if((i+j)%2)scene+='<rect x="'+(i*17)+'" y="'+(108+j*10)+'" width="17" height="10" fill="'+P.p2+'" opacity=".18"/>'}
+  scene+='<rect x="40" y="98" width="20" height="18" rx="3" fill="'+PPR+'" stroke="'+INK+'" stroke-width="1.6"/><path d="M60 102 Q66 104 60 110" fill="none" stroke="'+INK+'" stroke-width="1.6"/>';
+  for(let i=0;i<3;i++)scene+='<path d="M'+(44+i*5)+' 96 Q'+(42+i*5)+' '+(90-i*2)+' '+(46+i*5)+' '+(84-i*3)+'" fill="none" stroke="'+INK+'" stroke-width="1.2" opacity=".7"/>';
  }
  /* --- sunburst behind the figure --- */
  let rays='';const rc=10+Math.floor(R()*6),rx=44+R()*12,ry=40+R()*14;
@@ -475,7 +545,8 @@ function renderCounter(){
  const dupes=S.col.cards.length-owned;
  const lims=S.col.cards.filter(c=>c.f==='LIM').length;
  el.innerHTML='<div class="h2row"><h2>The Counter</h2><span class="pen">where the packs live</span></div>'
- +'<div class="statline"><span>Binder: '+owned+'/60</span><span>Copies: '+S.col.cards.length+'</span><span>Dupes: '+dupes+'</span><span>Limiteds: '+lims+'</span></div>'
+ +'<div class="statline"><span>Binder: '+owned+'/'+S.cards.length+'</span><span>Copies: '+S.col.cards.length+'</span><span>Dupes: '+dupes+'</span><span>Limiteds: '+lims+'</span></div>'
+ +'<div class="tape" id="tape" hidden><div class="tapemove" id="tapemove"></div></div>'
  +(S.me.mailDue
   ?'<div class="pkg"><h4 style="font-family:Anton;font-size:22px">MAIL DAY</h4><div aria-hidden="true" style="width:74px;height:52px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,#D9CBAF 0 10px,#CDBD97 10px 20px);position:relative;box-shadow:3px 3px 0 rgba(30,27,22,.3)"><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:14px;transform:translateX(-50%);background:#B9482F;opacity:.85"></div></div><p class="small">A package came in. +'+money(MAILPAY)+' inside.</p><button class="btn red" id="mail">Tear it open</button></div>'
   :'<p class="small dim pen" style="font-size:18px">next mail day: tomorrow</p>')
@@ -487,14 +558,17 @@ function renderCounter(){
  +'<div class="shopcard"><h4>The Odds Sheet</h4><div class="pic" style="flex-direction:column;gap:6px"><div class="odds" style="text-align:left"><div>BASE \u2014 68%</div><div>FOIL \u2014 24%</div><div>HOLO \u2014 7%</div><div>LIMITED \u2014 1%</div></div><div class="pen" style="color:var(--red)">pity is real here</div></div>'
  +'<p class="small">One Foil-or-better per pack, minimum. A Holo every 10 packs at worst. A Limited every 21 packs at worst. All rolls happen on the server and get logged.</p>'
  +'<button class="btn small" id="odds">Read the fine print</button></div>'
+ +'<div class="shopcard"><h4>House Rules</h4><p class="small">How the pulls, the work board, the market and the tape all fit together.</p><button class="btn small" id="rules">Read the house rules</button></div>'
  +'</div>'
  +'<details style="margin-top:18px"><summary>Take the game home</summary><p class="small" style="margin-top:8px">Download the game as one file and open it from your desktop. It still talks to this same shop, so your binder follows you. <a class="btn small btnlink" href="'+API+'/download" download="hits.html">Download HITS</a></p></details>';
  const m=$('#mail');if(m)m.onclick=claimMail;
  $('#buypack').onclick=buyPack;
  $('#odds').onclick=oddsModal;
+ $('#rules').onclick=rulesModal;
+ loadEcon().then(e=>{if(!e)return;const mv=e.m.up.concat(e.m.dn);if(!mv.length)return;const t=$('#tape');if(!t)return;t.hidden=false;$('#tapemove').innerHTML=mv.map((id,k)=>moverLabel(id,k<e.m.up.length?1:-1)).join(' \u00B7 ')+' \u00B7 ';});
 }
 async function claimMail(){
- try{const j=await api('/api/mailday','POST',{});S.me=j.me;S.col=j.me.col;SFX.mail();toast('Mail day! '+money(MAILPAY)+' added.');renderTop();renderCounter()}
+ try{const j=await api('/api/mailday','POST',{});S.me=j.me;S.col=j.me.col;SFX.mail();toast('Mail day! '+money(j.pay)+' added'+(j.streak>1?' \u00B7 day '+j.streak+' streak':'')+'.');renderTop();renderCounter()}
  catch(e){toast(e.message)}
 }
 async function buyPack(){
@@ -529,7 +603,7 @@ function settingsModal(){
 /* ============ binder ============ */
 function renderBinder(){
  const el=$('#app .v-binder');
- const chipsF=['ALL','FM','BS','AC','DI'],chipsQ=['ALL','BASE','FOIL','HOLO','LIM'];
+ const chipsF=['ALL','FM','BS','AC','DI','RS','DN'],chipsQ=['ALL','BASE','FOIL','HOLO','LIM'];
  let list=S.col.cards.slice();
  if(S.fa!=='ALL')list=list.filter(c=>S.byId[c.i]&&S.byId[c.i].fa===S.fa);
  if(S.fin!=='ALL')list=list.filter(c=>c.f===S.fin);
@@ -549,13 +623,16 @@ function renderBinder(){
  const grid=el.querySelector('.grid9');
  grid.innerHTML='';
  slice.forEach(c=>{
-  const pocket=document.createElement('div');pocket.className='pocket';
+  const pocket=document.createElement('div');pocket.className='pocket';pocket.dataset.uid=c.uid;
   if(huntMark(c)){const h=document.createElement('span');h.className='hunt';h.textContent='\u2713';pocket.appendChild(h)}
   pocket.appendChild(cardEl(c,S.byId[c.i],{tap:()=>detailModal(c)}));
+  const pr=priceOf(c);
+  if(pr){const b=document.createElement('div');b.className='valbadge';const dv=S.econ&&S.econ.d[c.i];b.innerHTML=money(pr)+(dv?'<span class="'+(dv>0?'up':'dn')+'">'+(dv>0?'\u25B2':'\u25BC')+Math.abs(dv)+'</span>':'');pocket.appendChild(b)}
   grid.appendChild(pocket);
  });
  el.querySelectorAll('.chip[data-f]').forEach(b=>b.onclick=()=>{S.fa=b.dataset.f;S.page=0;SFX.click();renderBinder()});
  el.querySelectorAll('.chip[data-q]').forEach(b=>b.onclick=()=>{S.fin=b.dataset.q;S.page=0;SFX.click();renderBinder()});
+  loadEcon().then(e=>{if(!e||S.view!=='binder')return;el.querySelectorAll('.pocket').forEach(pk=>{if(pk.querySelector('.valbadge'))return;const inst=S.col.cards.find(x=>x.uid===pk.dataset.uid);if(!inst)return;const pr=priceOf(inst);if(!pr)return;const b=document.createElement('div');b.className='valbadge';const dv=e.d[inst.i];b.innerHTML=money(pr)+(dv?'<span class="'+(dv>0?'up':'dn')+'">'+(dv>0?'\u25B2':'\u25BC')+Math.abs(dv)+'</span>':'');pk.appendChild(b)})});
  $('#pgB').onclick=()=>{S.page--;SFX.click();renderBinder()};
  $('#pgN').onclick=()=>{S.page++;SFX.click();renderBinder()};
 }
@@ -706,10 +783,105 @@ function renderDuel(){
  +'<div class="mat"><div style="position:relative;z-index:2;text-align:center;color:var(--paper)"><div class="disp" style="font-size:26px;text-shadow:2px 2px 0 rgba(0,0,0,.4)">THE DEALER IS SHUFFLING</div><p style="font-size:12px;margin-top:6px;opacity:.85">Live 1v1 duels with your friends. 12-card decks, 25 life, counters and Vend finishes.</p></div></div>'
  +'<div class="notice" style="margin-top:14px"><b>What is coming:</b> friend codes, shareable challenge links, a practice dealer bot, and ranked streaks. Build your deck now so you are ready when the table opens.</div>';
 }
+/* ============ work board ============ */
+async function renderJobs(){
+ const el=$('#app .v-work');
+ el.innerHTML='<div class="h2row"><h2>The Work Board</h2><span class="pen">honest pay for honest shifts</span></div><p class="small">Loading the board...</p>';
+ let jw;try{jw=await api('/api/jobs')}catch(e){el.innerHTML='<div class="h2row"><h2>The Work Board</h2></div><p class="small dim">'+esc(e.message)+'</p>';return}
+ const jobcard=x=>'<div class="jobcard"><div class="jobtop"><b>'+x.n+'</b><span class="pay">'+money(x.pay)+'</span></div><p class="small">'+esc(x.d)+'</p><button class="btn teal small" data-job="'+x.id+'">Clock in</button></div>';
+ let inner='';
+ if(jw.active){const a=jw.active;
+  inner='<div class="jobcard onshift"><div class="jobtop"><b>'+a.n+'</b><span class="pay">'+money(a.pay)+'</span></div><p class="small">'+esc(a.d)+'</p><div class="shiftbar"><div id="shiftfill"></div></div><p class="small" id="shiftclock"></p><button class="btn red" id="collect" disabled>On shift...</button></div>';
+ }
+ el.innerHTML='<div class="h2row"><h2>The Work Board</h2><span class="pen">honest pay for honest shifts</span></div>'+inner+'<div id="joblist">'+(jw.active?jw.jobs.filter(x=>x.id!==jw.active.id):jw.jobs).map(jobcard).join('')+'</div>';
+ el.querySelectorAll('[data-job]').forEach(b=>b.onclick=async()=>{try{await api('/api/job/start','POST',{id:b.dataset.job});SFX.clock();toast('Clocked in. The shift runs on real time.');renderJobs()}catch(e){toast(e.message)}});
+ if(jw.active){const a=jw.active;const span=a.ready-a.started;
+  const tick=()=>{const left=Math.max(0,a.ready-Date.now());const fill=$('#shiftfill');if(fill)fill.style.width=(100-100*left/span)+'%';
+   const clock=$('#shiftclock');
+   if(left<=0){if(clock)clock.textContent='Shift over. The drawer is counted.';const btn=$('#collect');if(btn){btn.disabled=false;btn.textContent='Collect '+money(a.pay)}clearInterval(iv);return}
+   const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+   if(clock)clock.textContent='Shift ends in '+m+':'+String(s).padStart(2,'0');};
+  const iv=setInterval(tick,1000);tick();
+  $('#collect').onclick=async()=>{try{const r=await api('/api/job/claim','POST',{});S.me=r.me;S.col=r.me.col;renderTop();SFX.drawer();
+    const card=document.querySelector('.jobcard.onshift');if(card){const st=document.createElement('div');st.className='stamp paid';st.textContent='PAID';card.appendChild(st);setTimeout(()=>st.remove(),1100)}
+    if(r.found){confetti();SFX.flip();setTimeout(()=>{modal('<h3>You found something</h3><p class="small">'+money(r.pay)+' in the drawer, and this was stuck behind the counter:</p><div style="display:flex;justify-content:center;padding:10px" id="foundcard"></div>');$('#foundcard').appendChild(cardEl(r.found,S.byId[r.found.i],{big:true}))},900)}
+    else toast(money(r.pay)+' earned.');
+    setTimeout(renderJobs,r.found?1600:1200);
+   }catch(e){toast(e.message)}};
+ }
+}
+/* ============ open market ============ */
+async function renderMarket(){
+ const el=$('#app .v-market');
+ el.innerHTML='<div class="h2row"><h2>The Open Market</h2><span class="pen">prices move with the room</span></div><p class="small">Reading the tape...</p>';
+ let m;try{m=await api('/api/market')}catch(e){el.innerHTML='<div class="h2row"><h2>The Open Market</h2></div><p class="small dim">'+esc(e.message)+'</p>';return}
+ S.econ=Object.assign({},m.econ,{at:Date.now()});
+ const dname=id=>S.byId[id]?S.byId[id].n:id;
+ const movers=m.econ.m.up.concat(m.econ.m.dn).map((id,k)=>moverLabel(id,k<m.econ.m.up.length?1:-1)).join(' \u00B7 ');
+ let html='<div class="h2row"><h2>The Open Market</h2><span class="pen">prices move with the room</span></div>'
+ +'<div class="tape"><div class="tapemove">'+(movers||'the tape is quiet')+' \u00B7 </div></div>'
+ +'<div class="mktrow"><button class="btn red" id="sellcard">Sell a card</button><span class="small dim">The counter takes 5% of every sale.</span></div>'
+ +'<h3 style="font-size:18px">For sale ('+m.listings.length+')</h3>';
+ if(!m.listings.length)html+='<p class="small dim">Nothing posted yet. Be the first shop on the strip.</p>';
+ m.listings.forEach(l=>{
+  const pr=priceOf(l.card);
+  html+='<div class="trow"><span class="who">'+esc(l.seller)+'</span><span class="small">'+FINLBL[l.card.f]+' '+esc(dname(l.card.i))+' #'+String(l.card.n).padStart(3,'0')+'</span>'
+   +(pr!=null?'<span class="small dim">shop value '+money(pr)+'</span>':'')
+   +'<span class="ask">'+money(l.ask)+'</span><button class="btn teal small" data-buy="'+l.id+'">Buy</button></div>';
+ });
+ if(m.econ.feed.length){
+  html+='<h3 style="font-size:18px;margin-top:14px">Recent sales</h3>';
+  m.econ.feed.slice(0,8).forEach(f=>{
+   html+='<p class="small dim">'+new Date(f.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' \u2014 '+esc(f.who)+' bought '+FINLBL[f.f]+' '+esc(dname(f.i))+' for '+money(f.ask)+'</p>';
+  });
+ }
+ el.innerHTML=html;
+ $('#sellcard').onclick=sellModal;
+ el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+  try{const r=await api('/api/market/buy','POST',{id:b.dataset.buy});S.me=r.me;S.col=r.me.col;renderTop();SFX.drawer();toast('Bought '+dname(r.bought.card.i)+' for '+money(r.bought.ask)+'.');renderMarket()}
+  catch(e){toast(e.message);renderMarket()}});
+}
+function sellModal(){
+ const mine=S.col.cards.slice().sort((a,b)=>a.i.localeCompare(b.i)||a.n-b.n);
+ if(!mine.length){toast('Nothing to sell yet. Rip a pack.');return}
+ modal('<h3>Sell a card</h3><p class="small dim">Pick a card, set your price. The counter takes 5%.</p><div class="picker" id="sel" style="max-height:280px;overflow:auto"></div>');
+ const box=$('#sel');
+ mine.forEach(inst=>{
+  const d=document.createElement('div');d.style.cssText='cursor:pointer;text-align:center;display:inline-block;margin:4px';
+  d.appendChild(cardEl(inst,S.byId[inst.i],{mini:true}));
+  d.onclick=()=>{SFX.click();askPrice(inst)};box.appendChild(d);
+ });
+}
+function askPrice(inst){
+ const pr=priceOf(inst);
+ const s1=pr?Math.max(5,Math.round(pr*.9/5)*5):25,s2=pr||50,s3=pr?Math.round(pr*1.25/5)*5:80;
+ modal('<h3>Price it: '+esc(S.byId[inst.i].n)+'</h3><p class="small">'+FINLBL[inst.f]+' #'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</p>'
+ +'<p class="small dim">Shop value right now: '+(pr!=null?money(pr):'still being priced')+'</p>'
+ +'<div class="field"><label>your price (credit)</label><input class="inp" id="ask" type="number" min="5" value="'+s2+'"></div>'
+ +'<p class="small">'+[s1,s2,s3].map(v=>'<button class="btn small" data-ask="'+v+'">'+money(v)+'</button>').join(' ')+'</p>'
+ +'<button class="btn red" id="postl">Post it on the market</button>');
+ document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{$('#ask').value=b.dataset.ask;SFX.click()});
+ $('#postl').onclick=async()=>{
+  const ask=Math.floor(+$('#ask').value||0);
+  try{await api('/api/market/list','POST',{uid:inst.uid,ask:ask});SFX.coin();$('#modal').classList.remove('on');toast('Posted. Watch the tape.');renderMarket()}catch(e){toast(e.message)}
+ };
+}
+/* ============ house rules ============ */
+function rulesModal(){
+ modal('<h3>House Rules</h3>'
+ +'<p class="small"><b>The pulls.</b> Every card has its own art, a keyword ability and a serial number. Packs are 5 cards for '+money(PACKCOST)+', every pack holds at least one Foil-or-better, and pity guarantees a Holo within 10 packs and a Limited within 21. The rolls happen on the server and get logged.</p>'
+ +'<p class="small"><b>Grading.</b> Feed a duplicate to the grading counter and your remaining copy moves up a grade. Each grade adds +1/+1 to the card.</p>'
+ +'<p class="small"><b>The work board.</b> Real shifts on a real clock. Clock in, live your life, come back when the timer ends and collect. Longer shifts pay more, and some shifts end with a card stuck to your sleeve. One shift at a time, and the shop keeps running while you are gone.</p>'
+ +'<p class="small"><b>The market.</b> Post any card at any price, or buy from other collectors. The counter takes 5% of every sale.</p>'
+ +'<p class="small"><b>The tape.</b> Every card carries a live shop value. Rip packs and supply climbs, so values sag. Grade copies away or start trading a card around and the value climbs back. Prices move on their own, day and night, whether anyone is looking or not.</p>'
+ +'<p class="small"><b>Trades.</b> Send a direct offer to any collector by name. Nothing leaves your binder until they accept, and the shop re-checks both sides at the moment of the swap.</p>'
+ +'<p class="small"><b>Mail day.</b> One package a day with credit inside. Come back tomorrow too: streaks pay extra, up to day ten.</p>'
+ +'<p class="small"><b>Decks.</b> 12 cards, max 2 copies each. The Duel Table opens soon. Build now.</p>');
+}
 /* ============ pack rip flow ============ */
-function confetti(){
+function confetti(n){
  const cols=['#C94F38','#3E8E8B','#D9A441','#1E1B16','#F3EEE3'];
- for(let i=0;i<26;i++){const c=document.createElement('div');c.className='confetti';c.style.left=(45+Math.random()*10)+'%';c.style.top='42%';c.style.background=cols[i%cols.length];c.style.transform='rotate('+Math.random()*360+'deg)';document.body.appendChild(c);
+ for(let i=0;i<(n||26);i++){const c=document.createElement('div');c.className='confetti';c.style.left=(45+Math.random()*10)+'%';c.style.top='42%';c.style.background=cols[i%cols.length];c.style.transform='rotate('+Math.random()*360+'deg)';document.body.appendChild(c);
   const dx=(Math.random()*2-1)*260,dy=200+Math.random()*300,rot=Math.random()*720;
   requestAnimationFrame(()=>{c.style.transition='transform 1.5s cubic-bezier(.2,.6,.4,1),opacity 1.5s';c.style.transform='translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)';c.style.opacity='0'});
   setTimeout(()=>c.remove(),1700)}
@@ -744,14 +916,16 @@ function fanOut(pulled){
   const back=document.createElement('div');back.className='cardback';w.appendChild(back);
   w.onclick=()=>{
    if(w.classList.contains('flipped'))return;
+   const prevs=[...fan.querySelectorAll('.fc.flipped')];
    w.classList.add('flipped');w.innerHTML='';
-   w.style.zIndex='1';
+   prevs.forEach((el,k)=>{el.style.transform='translate(-50%,-50%) translateY(148px) translateX('+(-124+k*62)+'px) scale(.42) rotate('+((k-2)*3)+'deg)';el.style.zIndex=String(2+k)});
+   w.style.zIndex='30';
    w.style.transition='transform .4s cubic-bezier(.2,.9,.3,1.2)';
-   w.style.transform='translate(-50%,-40%) rotate(0deg) translateY(120px) scale(1.22)';
+   w.style.transform='translate(-50%,-50%) translateY(-8px) scale(1.18)';
    const def=S.byId[inst.i];
    w.appendChild(cardEl(inst,def,{big:true}));
-   if(inst.f==='LIM'){SFX.fanfare();confetti();const s=document.createElement('div');s.className='stamp';s.textContent='LIMITED';w.appendChild(s)}
-   else if(inst.f==='HOLO'){SFX.glow()}
+   if(inst.f==='LIM'){SFX.fanfare();confetti(52);const s=document.createElement('div');s.className='stamp';s.textContent='LIMITED';w.appendChild(s)}
+   else if(inst.f==='HOLO'){SFX.glow();confetti(34)}
    else if(inst.f==='FOIL'){SFX.foil()}
    else SFX.flip();
    flipped++;
