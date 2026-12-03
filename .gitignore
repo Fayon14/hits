@@ -1,0 +1,4 @@
+node_modules/
+.wrangler/
+wr_dev.log
+shot_*.png

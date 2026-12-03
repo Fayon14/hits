@@ -1,0 +1,17 @@
+name = "hits"
+main = "worker.js"
+compatibility_date = "2024-09-01"
+account_id = "6f20626e4125ccefe81a9e686834463c"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "3a7ff02c87144be396446936eab93802"
+
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]
