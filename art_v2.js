@@ -188,6 +188,35 @@ function FIG(a,sp,P,R,ink,pap,uid){
  }
  return {svg:svg,hd:hd,pose:sp.o};
 }
+function detailPass(A,R,P,INK,PPR,f){
+ let o='';
+ const hx=48+f.hd[0],hy=56+f.hd[1],hr=f.hd[2];
+ const bs=Math.floor(R()*3),ey=hy-hr*.42,w=hr*.5;
+ if(bs===0)o+='<path d="M'+(hx-w)+' '+ey+' Q'+hx+' '+(ey-hr*.3)+' '+(hx+w)+' '+ey+'" fill="none" stroke="'+INK+'" stroke-width="1.1" stroke-linecap="round"/>';
+ else if(bs===1)o+='<line x1="'+(hx-w)+'" y1="'+(ey-hr*.14)+'" x2="'+(hx+w*.45)+'" y2="'+(ey-hr*.02)+'" stroke="'+INK+'" stroke-width="1.1" stroke-linecap="round"/><line x1="'+(hx+w*.2)+'" y1="'+(ey-hr*.02)+'" x2="'+(hx+w)+'" y2="'+(ey-hr*.2)+'" stroke="'+INK+'" stroke-width="1.1" stroke-linecap="round"/>';
+ else o+='<path d="M'+(hx-w)+' '+(ey-hr*.12)+' L'+hx+' '+ey+' L'+(hx+w)+' '+(ey-hr*.12)+'" fill="none" stroke="'+INK+'" stroke-width="1.1"/>';
+ const bc=P[2];
+ o+='<ellipse cx="'+(hx-hr*.85)+'" cy="'+(hy+hr*.3)+'" rx="'+(hr*.3)+'" ry="'+(hr*.18)+'" fill="'+bc+'" opacity=".2"/>'
+  +'<ellipse cx="'+(hx+hr*.85)+'" cy="'+(hy+hr*.3)+'" rx="'+(hr*.3)+'" ry="'+(hr*.18)+'" fill="'+bc+'" opacity=".2"/>'
+  +'<ellipse cx="'+(hx-hr*.32)+'" cy="'+(hy-hr*.38)+'" rx="'+(hr*.5)+'" ry="'+(hr*.26)+'" fill="#FFFFFF" opacity=".1"/>';
+ const n=1+Math.floor(R()*3);
+ for(let i=0;i<n;i++){const x=10+R()*80,y=8+R()*42,s=1.5+R()*2.1;o+='<path d="M'+x+' '+(y-s)+' L'+(x+s*.32)+' '+(y-s*.32)+' L'+x+' '+y+' L'+(x+s*.32)+' '+(y+s*.32)+' L'+x+' '+(y+s)+' L'+(x-s*.32)+' '+(y+s*.32)+' L'+x+' '+y+' L'+(x-s*.32)+' '+(y-s*.32)+' Z" fill="'+PPR+'" opacity=".7"/>';}
+ return o;
+}
+function rarityFx(def,uid,rc,R){
+ const rar=def.r||'C';let o='';
+ if(rar==='U'){o+='<path d="M5 14 L14 5" stroke="'+rc+'" stroke-width="1.4"/><path d="M86 5 L95 14" stroke="'+rc+'" stroke-width="1.4"/><path d="M5 126 L14 135" stroke="'+rc+'" stroke-width="1.4"/><path d="M86 135 L95 126" stroke="'+rc+'" stroke-width="1.4"/>';}
+ if(rar==='R'){o+='<path d="M-6 124 L64 -6 L79 -6 L9 134 Z" fill="#FFFFFF" opacity=".1"/><path d="M16 132 L86 2 L92 2 L22 134 Z" fill="#FFFFFF" opacity=".06"/>';}
+ if(rar==='E'){o+='<defs><radialGradient id="au'+uid+'"><stop offset="0" stop-color="'+rc+'" stop-opacity=".45"/><stop offset="1" stop-color="'+rc+'" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="72" rx="40" ry="48" fill="url(#au'+uid+')"/>';
+  for(let i=0;i<6;i++){const x=12+R()*76,y=16+R()*92,r=1+R()*1.5,du=(2+R()*2).toFixed(1),dl=(R()*3).toFixed(1);o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+rc+'" opacity=".5"><animate attributeName="opacity" values=".15;.75;.15" dur="'+du+'s" begin="'+dl+'s" repeatCount="indefinite"/></circle>';}}
+ if(rar==='L'){
+  let rays='';for(let k=0;k<10;k++){const an=k*36*Math.PI/180;const x1=50+Math.cos(an)*16,y1=72+Math.sin(an)*16,x2=50+Math.cos(an)*48,y2=72+Math.sin(an)*48;rays+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+rc+'" stroke-width="1.3" opacity=".4"/>';}
+  o+='<g><animateTransform attributeName="transform" type="rotate" from="0 50 72" to="360 50 72" dur="26s" repeatCount="indefinite"/>'+rays+'</g>';
+  for(let i=0;i<5;i++){const x=10+R()*80,y=14+R()*100,r=1+R()*1.4,du=(2.5+R()*2.5).toFixed(1),dl=(R()*3).toFixed(1);o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="#E8B84B" opacity=".6"><animate attributeName="opacity" values=".15;.8;.15" dur="'+du+'s" begin="'+dl+'s" repeatCount="indefinite"/></circle>';}
+  o+='<circle cx="6" cy="6" r="1.6" fill="'+rc+'"/><circle cx="94" cy="6" r="1.6" fill="'+rc+'"/><circle cx="6" cy="134" r="1.6" fill="'+rc+'"/><circle cx="94" cy="134" r="1.6" fill="'+rc+'"/>';
+ }
+ return o;
+}
 function cardArt(def,inst,opts){
  const A=def.ar||{a:'blob',s:0,p:0,e:0,m:0,o:0,t:0,g:0,x:0,b:0};
  const R=mulberry(def.si*7919+((inst?inst.n:7)*97));
@@ -203,14 +232,14 @@ function cardArt(def,inst,opts){
  const px=f.hd[0]*1+20, py=f.hd[1]+10;
  const rot2=['rotate(-3 50 60)','rotate(0 50 60)','translate(0,-2)','rotate(2 50 60)'][f.pose%4];
  body+='<ellipse cx="50" cy="94" rx="17" ry="3.4" fill="'+INK+'" opacity=".13"/>';
- body+='<g transform="'+rot2+'">'+f.svg+accSvg(48+f.hd[0],56+f.hd[1],f.hd[2],A.x,P[2],INK)+propSvg(48+px,56+py,A.t,P[2],INK,PPR)+'</g>';
+ body+='<g transform="'+rot2+'"><g transform="translate(48 58) scale(1.08) translate(-48 -58)">'+f.svg+accSvg(48+f.hd[0],56+f.hd[1],f.hd[2],A.x,P[2],INK)+propSvg(48+px,56+py,A.t,P[2],INK,PPR)+detailPass(A,R,P,INK,PPR,f)+'</g></g>';
  let dots='';for(let i=0;i<40;i++)dots+='<circle cx="'+(4+R()*92).toFixed(1)+'" cy="'+(4+R()*132).toFixed(1)+'" r="'+(0.5+R()*1).toFixed(2)+'" fill="'+INK+'" opacity="'+(.05+R()*.09).toFixed(2)+'"/>';
- const frame=rar==='L'?'<rect x="2" y="2" width="96" height="136" fill="none" stroke="'+rc+'" stroke-width="1.4" rx="6"/><rect x="3.6" y="3.6" width="92.8" height="132.8" fill="none" stroke="'+rc+'" stroke-width=".7" rx="5" opacity=".8"/>'
-  :'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+rc+'" stroke-width="'+(rar==='E'?2.8:2.4)+'" rx="5"/>';
+ const frame=rar==='L'?'<rect x="2" y="2" width="96" height="136" fill="none" stroke="'+rc+'" stroke-width="1.6" rx="6"/><rect x="3.6" y="3.6" width="92.8" height="132.8" fill="none" stroke="'+rc+'" stroke-width=".7" rx="5" opacity=".8"/>':(rar==='E'?'<rect x="2.5" y="2.5" width="95" height="135" fill="none" stroke="'+rc+'" stroke-width="2.8" rx="6"/><rect x="1.5" y="1.5" width="97" height="137" fill="none" stroke="'+rc+'" stroke-width=".8" rx="6" opacity=".55"/>':'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+rc+'" stroke-width="'+(rar==='R'?2.6:2.4)+'" rx="5"/>');
+ const fx=rarityFx(def,uid,rc,R);
  return '<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
  +'<defs><filter id="g'+uid+'"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="'+(uid%97)+'"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer><feComposite operator="over" in2="SourceGraphic"/></filter></defs>'
  +'<rect width="100" height="140" fill="'+P[0]+'"/><rect width="100" height="140" fill="'+P[0]+'" filter="url(#g'+uid+')"/>'
- +body+dots
+ +body+dots+fx
  +'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+INK+'" stroke-width="2.4" rx="5"/>'
  +frame
  +(holo?'<rect width="100" height="140" fill="url(#hg)" opacity=".18"/>':'')

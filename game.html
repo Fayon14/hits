@@ -145,6 +145,10 @@ button{font-family:inherit}
 #rip{position:fixed;inset:0;z-index:800;background:rgba(30,27,22,.78);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px}
 #rip.on{display:flex}
 .ripstage{position:relative;width:min(88vw,340px);height:min(60vh,420px);display:flex;align-items:center;justify-content:center}
+.shk{animation:shk .45s}
+@keyframes shk{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(3px,3px)}}
+.lglow{box-shadow:0 0 34px 10px rgba(232,184,75,.55)}
+.eglow{box-shadow:0 0 26px 8px rgba(122,62,138,.5)}
 .packwrap{position:relative;width:230px;height:300px;cursor:pointer;transition:transform .15s}
 .packwrap:hover{transform:scale(1.03)}
 .packwrap .body{position:absolute;inset:0;border:2px solid var(--ink);background:linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F);box-shadow:6px 6px 0 rgba(0,0,0,.4)}
@@ -240,7 +244,7 @@ const APIS=(async()=>{try{const o=location.origin;
 }catch(e){API=LIVE}return API})();
 const FAC={FM:{n:'Flea Market',c:'#8C5A2B'},BS:{n:'Board Shop',c:'#4A6B8A'},AC:{n:'Arcade',c:'#7A3E8A'},DI:{n:'Drive-In',c:'#8A3E4A'},RS:{n:'Record Shop',c:'#A3661F'},DN:{n:'Night Diner',c:'#3E8E8B'}};
 const FINS=['BASE','FOIL','HOLO','PRISM','GOLD','SKETCH','NEON','LIM'];
-const FINLBL={BASE:'BASE',FOIL:'FOIL',HOLO:'HOLO',PRISM:'PRISM',GOLD:'GOLD',SKETCH:'SKETCH',NEON:'NEON',LIM:'LIMITED'};
+const FINLBL={BASE:'Base',FOIL:'Foil',HOLO:'Holo',PRISM:'Prism',GOLD:'Gold',SKETCH:'Sketch',NEON:'Neon',LIM:'Limited'};
 const FINMAX={BASE:999,FOIL:250,HOLO:100,PRISM:150,GOLD:99,SKETCH:60,NEON:35,LIM:50};
 const PACKCOST=100,CRATECOST=250,MAILPAY=75,DECKSIZE=12;
 const $=s=>document.querySelector(s);
@@ -300,7 +304,7 @@ const FINMULT={BASE:1,FOIL:1.7,HOLO:2.6,PRISM:3.1,GOLD:3.8,SKETCH:3.4,NEON:4.4,L
 const RARN={C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary'};
 const RARB={C:18,U:42,R:105,E:240,L:560};
 const KWV={AAA:7,Appraise:6,Array:10,Backorder:4,Bail:7,Bottomless:6,Bowl:8,Buzz:7,Canopy:8,Channel:8,Charge:8,Chill:7,Circling:8,Clip:6,'Coin Fed':5,'Cold Reach':9,Combo:9,'Crown Slide':11,'Deep Bins':9,Demo:6,'Double Stitch':8,Drain:9,Echo:8,Excavate:10,Exchange:5,'Feed Me':8,'Final Call':8,Flavor:5,Illusion:8,Flicker:8,'Floor Test':7,Forecast:7,Fortress:10,Freeze:9,'Full Throw':9,Gaze:8,Grail:8,Grail40:8,Graveyard:11,Grind:7,Guard:8,Haggle:6,Harmony:9,Haunt:10,'Last Call':9,Layers:8,Legacy:11,'Line Cut':7,Lock:8,Lucky:8,'Mark Up':5,Maze:10,Mint:10,'Not For Sale':8,Parry:10,Patience:6,Pickpocket:7,Pivot:8,Refill:5,Rewind:7,Rollers:7,Rollover:8,Rush:9,Scratch:8,'Set Up':9,Shriek:7,Slap:6,Slick:7,'Snap Shut':8,Snipe:9,Special:7,Squeal:6,'Static Field':9,Sturdy:8,Supersize:11,Swarm:11,Swirl:7,Tilt:8,Tithe:5,Vacuum:11,Vend:8,VendH:8,Vortex:11,Warp:12};
-function cardValue(def,inst){if(!def)return 5;const base=RARB[def.r||'C'];const play=Math.min(1.8,Math.max(.7,.7+(def.a*2.2+def.h*1.8+def.c*1.4)/40+(KWV[def.kw]||6)/45));let sb=1;if(inst.n<=10)sb=1.6;else if(inst.n<=50)sb=1.25;else if(inst.n<=150)sb=1.1;return Math.max(5,Math.round(base*FINMULT[inst.f]*play*sb/5)*5)}
+function cardValue(def,inst){if(!def)return 5;const base=RARB[def.r||'C'];const play=Math.min(1.8,Math.max(.7,.7+(def.a*2.2+def.h*1.8+def.c*1.4)/40+(KWV[def.kw]||6)/45));let sb=1;if(inst.n<=10)sb=1.6;else if(inst.n<=50)sb=1.25;else if(inst.n<=150)sb=1.1;const gm=1+(inst.g||0)*.08;const live=(S.econ&&S.econ.p&&S.econ.p[def.id])||null;const dem=live?Math.max(.8,Math.min(1.6,live/(base*FINMULT[inst.f]*play*sb))) :1;return Math.max(5,Math.round(base*FINMULT[inst.f]*play*sb*gm*dem/5)*5)}
 function priceOf(inst){if(!S.econ||!S.econ.p||!S.econ.p[inst.i])return null;return Math.max(5,Math.round(S.econ.p[inst.i]*FINMULT[inst.f]/5)*5)}
 function moverLabel(id,dir){const d=(S.econ&&S.econ.d[id])||0;return esc(S.byId[id]?S.byId[id].n:id)+' '+(dir>0?'\u25B2':'\u25BC')+Math.abs(d)+'%'}
 /* ---- top bar + nav ---- */
@@ -614,6 +618,35 @@ function FIG(a,sp,P,R,ink,pap,uid){
  }
  return {svg:svg,hd:hd,pose:sp.o};
 }
+function detailPass(A,R,P,INK,PPR,f){
+ let o='';
+ const hx=48+f.hd[0],hy=56+f.hd[1],hr=f.hd[2];
+ const bs=Math.floor(R()*3),ey=hy-hr*.42,w=hr*.5;
+ if(bs===0)o+='<path d="M'+(hx-w)+' '+ey+' Q'+hx+' '+(ey-hr*.3)+' '+(hx+w)+' '+ey+'" fill="none" stroke="'+INK+'" stroke-width="1.1" stroke-linecap="round"/>';
+ else if(bs===1)o+='<line x1="'+(hx-w)+'" y1="'+(ey-hr*.14)+'" x2="'+(hx+w*.45)+'" y2="'+(ey-hr*.02)+'" stroke="'+INK+'" stroke-width="1.1" stroke-linecap="round"/><line x1="'+(hx+w*.2)+'" y1="'+(ey-hr*.02)+'" x2="'+(hx+w)+'" y2="'+(ey-hr*.2)+'" stroke="'+INK+'" stroke-width="1.1" stroke-linecap="round"/>';
+ else o+='<path d="M'+(hx-w)+' '+(ey-hr*.12)+' L'+hx+' '+ey+' L'+(hx+w)+' '+(ey-hr*.12)+'" fill="none" stroke="'+INK+'" stroke-width="1.1"/>';
+ const bc=P[2];
+ o+='<ellipse cx="'+(hx-hr*.85)+'" cy="'+(hy+hr*.3)+'" rx="'+(hr*.3)+'" ry="'+(hr*.18)+'" fill="'+bc+'" opacity=".2"/>'
+  +'<ellipse cx="'+(hx+hr*.85)+'" cy="'+(hy+hr*.3)+'" rx="'+(hr*.3)+'" ry="'+(hr*.18)+'" fill="'+bc+'" opacity=".2"/>'
+  +'<ellipse cx="'+(hx-hr*.32)+'" cy="'+(hy-hr*.38)+'" rx="'+(hr*.5)+'" ry="'+(hr*.26)+'" fill="#FFFFFF" opacity=".1"/>';
+ const n=1+Math.floor(R()*3);
+ for(let i=0;i<n;i++){const x=10+R()*80,y=8+R()*42,s=1.5+R()*2.1;o+='<path d="M'+x+' '+(y-s)+' L'+(x+s*.32)+' '+(y-s*.32)+' L'+x+' '+y+' L'+(x+s*.32)+' '+(y+s*.32)+' L'+x+' '+(y+s)+' L'+(x-s*.32)+' '+(y+s*.32)+' L'+x+' '+y+' L'+(x-s*.32)+' '+(y-s*.32)+' Z" fill="'+PPR+'" opacity=".7"/>';}
+ return o;
+}
+function rarityFx(def,uid,rc,R){
+ const rar=def.r||'C';let o='';
+ if(rar==='U'){o+='<path d="M5 14 L14 5" stroke="'+rc+'" stroke-width="1.4"/><path d="M86 5 L95 14" stroke="'+rc+'" stroke-width="1.4"/><path d="M5 126 L14 135" stroke="'+rc+'" stroke-width="1.4"/><path d="M86 135 L95 126" stroke="'+rc+'" stroke-width="1.4"/>';}
+ if(rar==='R'){o+='<path d="M-6 124 L64 -6 L79 -6 L9 134 Z" fill="#FFFFFF" opacity=".1"/><path d="M16 132 L86 2 L92 2 L22 134 Z" fill="#FFFFFF" opacity=".06"/>';}
+ if(rar==='E'){o+='<defs><radialGradient id="au'+uid+'"><stop offset="0" stop-color="'+rc+'" stop-opacity=".45"/><stop offset="1" stop-color="'+rc+'" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="72" rx="40" ry="48" fill="url(#au'+uid+')"/>';
+  for(let i=0;i<6;i++){const x=12+R()*76,y=16+R()*92,r=1+R()*1.5,du=(2+R()*2).toFixed(1),dl=(R()*3).toFixed(1);o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+rc+'" opacity=".5"><animate attributeName="opacity" values=".15;.75;.15" dur="'+du+'s" begin="'+dl+'s" repeatCount="indefinite"/></circle>';}}
+ if(rar==='L'){
+  let rays='';for(let k=0;k<10;k++){const an=k*36*Math.PI/180;const x1=50+Math.cos(an)*16,y1=72+Math.sin(an)*16,x2=50+Math.cos(an)*48,y2=72+Math.sin(an)*48;rays+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+rc+'" stroke-width="1.3" opacity=".4"/>';}
+  o+='<g><animateTransform attributeName="transform" type="rotate" from="0 50 72" to="360 50 72" dur="26s" repeatCount="indefinite"/>'+rays+'</g>';
+  for(let i=0;i<5;i++){const x=10+R()*80,y=14+R()*100,r=1+R()*1.4,du=(2.5+R()*2.5).toFixed(1),dl=(R()*3).toFixed(1);o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="#E8B84B" opacity=".6"><animate attributeName="opacity" values=".15;.8;.15" dur="'+du+'s" begin="'+dl+'s" repeatCount="indefinite"/></circle>';}
+  o+='<circle cx="6" cy="6" r="1.6" fill="'+rc+'"/><circle cx="94" cy="6" r="1.6" fill="'+rc+'"/><circle cx="6" cy="134" r="1.6" fill="'+rc+'"/><circle cx="94" cy="134" r="1.6" fill="'+rc+'"/>';
+ }
+ return o;
+}
 function cardArt(def,inst,opts){
  const A=def.ar||{a:'blob',s:0,p:0,e:0,m:0,o:0,t:0,g:0,x:0,b:0};
  const R=mulberry(def.si*7919+((inst?inst.n:7)*97));
@@ -629,14 +662,14 @@ function cardArt(def,inst,opts){
  const px=f.hd[0]*1+20, py=f.hd[1]+10;
  const rot2=['rotate(-3 50 60)','rotate(0 50 60)','translate(0,-2)','rotate(2 50 60)'][f.pose%4];
  body+='<ellipse cx="50" cy="94" rx="17" ry="3.4" fill="'+INK+'" opacity=".13"/>';
- body+='<g transform="'+rot2+'">'+f.svg+accSvg(48+f.hd[0],56+f.hd[1],f.hd[2],A.x,P[2],INK)+propSvg(48+px,56+py,A.t,P[2],INK,PPR)+'</g>';
+ body+='<g transform="'+rot2+'"><g transform="translate(48 58) scale(1.08) translate(-48 -58)">'+f.svg+accSvg(48+f.hd[0],56+f.hd[1],f.hd[2],A.x,P[2],INK)+propSvg(48+px,56+py,A.t,P[2],INK,PPR)+detailPass(A,R,P,INK,PPR,f)+'</g></g>';
  let dots='';for(let i=0;i<40;i++)dots+='<circle cx="'+(4+R()*92).toFixed(1)+'" cy="'+(4+R()*132).toFixed(1)+'" r="'+(0.5+R()*1).toFixed(2)+'" fill="'+INK+'" opacity="'+(.05+R()*.09).toFixed(2)+'"/>';
- const frame=rar==='L'?'<rect x="2" y="2" width="96" height="136" fill="none" stroke="'+rc+'" stroke-width="1.4" rx="6"/><rect x="3.6" y="3.6" width="92.8" height="132.8" fill="none" stroke="'+rc+'" stroke-width=".7" rx="5" opacity=".8"/>'
-  :'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+rc+'" stroke-width="'+(rar==='E'?2.8:2.4)+'" rx="5"/>';
+ const frame=rar==='L'?'<rect x="2" y="2" width="96" height="136" fill="none" stroke="'+rc+'" stroke-width="1.6" rx="6"/><rect x="3.6" y="3.6" width="92.8" height="132.8" fill="none" stroke="'+rc+'" stroke-width=".7" rx="5" opacity=".8"/>':(rar==='E'?'<rect x="2.5" y="2.5" width="95" height="135" fill="none" stroke="'+rc+'" stroke-width="2.8" rx="6"/><rect x="1.5" y="1.5" width="97" height="137" fill="none" stroke="'+rc+'" stroke-width=".8" rx="6" opacity=".55"/>':'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+rc+'" stroke-width="'+(rar==='R'?2.6:2.4)+'" rx="5"/>');
+ const fx=rarityFx(def,uid,rc,R);
  return '<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
  +'<defs><filter id="g'+uid+'"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="'+(uid%97)+'"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer><feComposite operator="over" in2="SourceGraphic"/></filter></defs>'
  +'<rect width="100" height="140" fill="'+P[0]+'"/><rect width="100" height="140" fill="'+P[0]+'" filter="url(#g'+uid+')"/>'
- +body+dots
+ +body+dots+fx
  +'<rect x="3" y="3" width="94" height="134" fill="none" stroke="'+INK+'" stroke-width="2.4" rx="5"/>'
  +frame
  +(holo?'<rect width="100" height="140" fill="url(#hg)" opacity=".18"/>':'')
@@ -695,7 +728,7 @@ function renderCounter(){
 +'<div class="pic"><div style="width:120px;height:156px;border:2px solid var(--ink);background:linear-gradient(160deg,#4A3A2A,#2E211A 60%,#4A3A2A);box-shadow:5px 5px 0 rgba(30,27,22,.3);position:relative"><div style="position:absolute;top:18px;left:0;right:0;text-align:center;color:var(--gold);font-family:Anton;font-size:20px">CRATE</div><div style="position:absolute;top:44px;left:0;right:0;text-align:center;color:var(--mustard);font-size:9px;letter-spacing:.25em">DEEP STOCK</div></div></div>'
 +'<p class="small">6 cards. Better odds across the board, a guaranteed Foil-or-better, and Prisms and Golds that actually show up.</p>'
 +'<button class="btn red" id="buycrate" '+(S.me.credit<CRATECOST?'disabled':'')+'>Crack it</button></div>'
- +'<div class="shopcard"><h4>The Odds Sheet</h4><div class="pic" style="flex-direction:column;gap:6px"><div class="odds" style="text-align:left"><div>RARITY \u2014 Common 55% \u00b7 Uncommon 26% \u00b7 Rare 13% \u00b7 Epic 4.5% \u00b7 Legendary 1.5%</div><div style="height:6px"></div>BASE \u2014 68%</div><div>FOIL \u2014 24%</div><div>HOLO \u2014 5.5%</div><div>PRISM \u2014 1.3%</div><div>GOLD \u2014 .6%</div><div>SKETCH \u2014 .3%</div><div>NEON \u2014 .2%</div><div>LIMITED \u2014 .1%</div></div><div class="pen" style="color:var(--red)">pity is real here</div></div>'
+ +'<div class="shopcard"><h4>The Odds Sheet</h4><div class="pic" style="height:auto;flex-direction:column;gap:6px;align-items:stretch"><div class="odds" style="text-align:left"><div style="font-weight:700">TIER — the card itself</div><div>Common 55% · Uncommon 26% · Rare 13% · Epic 4.5% · Legendary 1.5%</div><div style="height:6px"></div><div style="font-weight:700">VERSION — the finish on it</div><div>Base 68% · Foil 24% · Holo 5.5% · Prism 1.3% · Gold .6% · Sketch .3% · Neon .2% · Limited .1%</div><div style="height:5px"></div><div class="small">A Holo Legendary is a Legendary card wearing Holo finish. Tier sets the pull and the base price; the finish multiplies it.</div></div><div class="pen" style="color:var(--red)">pity is real here</div></div>'
  +'<p class="small">One Foil-or-better per pack, minimum. A Holo every 10 packs at worst. A Limited every 21 packs at worst. All rolls happen on the server and get logged. Eight finishes total.</p>'
  +'<button class="btn small" id="odds">Read the fine print</button></div>'
  +'<div class="shopcard"><h4>House Rules</h4><p class="small">How the pulls, the work board, the market and the tape all fit together.</p><button class="btn small" id="rules">Read the house rules</button></div>'
@@ -727,8 +760,8 @@ function oddsModal(){
  +'</table>'
  +'<h3 style="margin-top:14px">Rarity odds</h3><table class="wajo-t" style="width:100%;border-collapse:collapse;font-size:13px">'
 +'<tr style="border-bottom:2px solid var(--ink)"><th style="text-align:left;padding:6px">Rarity</th><th style="text-align:left;padding:6px">Fresh Pack</th><th style="text-align:left;padding:6px">The Crate</th><th style="text-align:left;padding:6px">In set</th></tr>'
-+[['COMMON','55%','30%','175 cards'],['UNCOMMON','26%','32%','154 cards'],['RARE','13%','20%','141 cards'],['EPIC','4.5%','13%','88 cards'],['LEGENDARY','1.5%','5%','42 cards']].map((r,i)=>'<tr'+(i%2?' style="background:var(--paper2)"':'')+'><td style="padding:6px">'+r[0]+'</td><td style="padding:6px">'+r[1]+'</td><td style="padding:6px">'+r[2]+'</td><td style="padding:6px">'+r[3]+'</td></tr>').join('')
-+'</table>'+'<p class="small" style="margin-top:10px">Guarantees: every Fresh Pack carries at least one FOIL or better. The Crate carries six cards, at least one FOIL-or-better, and never rolls all commons. Pack 11 after your last HOLO is a guaranteed HOLO. Pack 21 after your last LIMITED is a guaranteed LIMITED. Counters sit on the shop counter.</p>'
++(function(){const RC={};SET.forEach(d=>RC[d.r||'C']=(RC[d.r||'C']||0)+1);return [['COMMON','55%','30%',RC.C+' cards'],['UNCOMMON','26%','32%',RC.U+' cards'],['RARE','13%','20%',RC.R+' cards'],['EPIC','4.5%','13%',RC.E+' cards'],['LEGENDARY','1.5%','5%',RC.L+' cards']]})().map((r,i)=>'<tr'+(i%2?' style="background:var(--paper2)"':'')+'><td style="padding:6px">'+r[0]+'</td><td style="padding:6px">'+r[1]+'</td><td style="padding:6px">'+r[2]+'</td><td style="padding:6px">'+r[3]+'</td></tr>').join('')
++'</table>'+'<p class="small" style="margin-top:10px">Guarantees: every Fresh Pack carries at least one FOIL or better. The Crate carries six cards, at least one FOIL-or-better, and never rolls all commons. Pack 11 after your last HOLO is a guaranteed HOLO. Pack 21 after your last LIMITED is a guaranteed LIMITED. Counters sit on the shop counter. Tier is the card itself: Common through Legendary. Finish is the copy: Base through Limited. A Holo Legendary is a Legendary card in Holo finish, and both multiply into the price.</p>'
  +'<p class="small dim">Every roll is made on the server. No real money exists in this game.</p>');
 }
 function modal(html){const m=$('#modal');m.querySelector('.box').innerHTML='<button class="x" aria-label="close">\u00D7</button>'+html;m.classList.add('on');m.querySelector('.x').onclick=()=>m.classList.remove('on');m.querySelector('.veil').onclick=()=>m.classList.remove('on')}
@@ -793,19 +826,44 @@ function detailModal(inst){
  const def=S.byId[inst.i],count=ownedCount(inst.i);
  modal('<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"><div id="bigcard"></div>'
  +'<div style="flex:1;min-width:200px"><h3>'+esc(def.n)+'</h3>'
- +'<p class="small"><b>'+FAC[def.fa].n+'</b> · '+FINLBL[inst.f]+' · serial #'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</p>'
-+'<p class="small">'+RARN[def.r||'C']+' · book value '+money(cardValue(def,inst))+'</p>'
+ +'<p class="small"><b>'+FAC[def.fa].n+'</b> · '+FINLBL[inst.f]+' '+RARN[def.r||'C']+' · serial #'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</p>'
++'<p class="small">book value '+money(cardValue(def,inst))+'</p>'
  +(inst.g?'<p class="small" style="color:var(--red);font-weight:700">Graded PSA '+(8.5+inst.g*0.5).toFixed(1)+' · +'+inst.g+'/+'+inst.g+' stats</p>':'')
  +'<p class="pen" style="font-size:19px;margin:10px 0">\u201C'+esc(def.fl)+'\u201D</p>'
  +'<p class="small dim">'+esc(def.ab)+'</p>'
  +'<p class="small" style="margin-top:8px">You own '+count+' cop'+(count===1?'y':'ies')+'.</p>'
  +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
- +(count>1&&!inst.g?'<button class="btn red small" id="grd">Send for grading</button>':'')
+ +(!inst.g?'<button class="btn red small" id="grd">Send for grading (¢50)</button>':'')
  +'<button class="btn small" id="indeck">'+(S.col.deck.includes(inst.uid)?'Remove from deck':'Add to deck')+'</button>'
  +'<button class="btn small" id="hunt">'+(huntMark(inst)?'Unmark hunt':'Mark for hunt')+'</button>'
- +'</div><p class="small dim" style="margin-top:8px">Grading burns one duplicate and permanently boosts this copy +1/+1 per grade (max PSA 9.5).</p></div></div>');
+ +'</div><p class="small dim" style="margin-top:8px">Grading costs 50 credits and takes 15 seconds on the slab press. Any card can be graded. Permanently boosts this copy +1/+1 per grade (max PSA 9.5).</p></div></div>');
  $('#bigcard').appendChild(cardEl(inst,def,{big:true}));
- const g=$('#grd');if(g)g.onclick=async()=>{try{const j=await api('/api/grade','POST',{uid:inst.uid});S.col=j.me.col;S.me=j.me;SFX.stamp();$('#modal').classList.remove('on');toast('Graded! PSA '+(8.5+(inst.g+1)*0.5).toFixed(1)+'. One copy went into the slab press.');renderBinder();renderTop()}catch(e){toast(e.message)}};
+ const g=$('#grd');if(g)g.onclick=async()=>{
+  if((S.me.credit||0)<50){toast('Grading costs 50 credits. You have '+S.me.credit+'.');return}
+  SFX.click();
+  try{const j=await api('/api/grade','POST',{uid:inst.uid});S.col=j.me.col;S.me=j.me;renderTop()}catch(e){toast(e.message);return}
+  const gnew=inst.g+1,grade='PSA '+(8.5+gnew*0.5).toFixed(1);
+  modal('<h3>The Slab Press</h3><p class="small dim">'+esc(def.n)+' goes in raw. It comes out sealed and stamped.</p>'
+   +'<div style="border:2.5px solid var(--ink);background:var(--paper2);padding:18px;margin:12px 0;box-shadow:5px 5px 0 rgba(30,27,22,.2)">'
+   +'<div id="slabstage" style="height:150px;display:flex;align-items:center;justify-content:center"></div>'
+   +'<div style="height:14px;border:2px solid var(--ink);margin-top:10px;background:var(--paper)"><div id="pfill" style="height:100%;width:0%;background:var(--red);transition:width 5s linear"></div></div>'
+   +'<p class="small" id="pstage" style="text-align:center;margin-top:8px;font-weight:700">Loading the press…</p></div>');
+  const box=$('#slabstage'),fill=$('#pfill'),st=$('#pstage');
+  const mini=cardEl(inst,def,{mini:true});mini.style.transform='rotate(-4deg)';box.appendChild(mini);
+  const phase=(t,txt,w)=>setTimeout(()=>{st.textContent=txt;fill.style.width=w;SFX.click()},t);
+  phase(500,'Centering the card…','18%');phase(5200,'Hydraulic press closing…','62%');phase(10200,'Sealing the slab…','100%');
+  setTimeout(()=>{
+   SFX.stamp();
+   box.innerHTML='';
+   const done=cardEl(inst,def,{mini:true});done.style.position='relative';
+   const stamp=document.createElement('div');
+   stamp.style.cssText='position:absolute;top:8px;right:10px;background:var(--red);color:#fff;font-family:Anton;font-size:15px;padding:4px 9px;border:2px solid var(--ink);box-shadow:2px 2px 0 rgba(30,27,22,.4);transform:rotate(8deg);animation:pop .4s both';
+   stamp.textContent=grade;done.appendChild(stamp);
+   box.appendChild(done);
+   st.innerHTML='Sealed. This copy is now <b>'+grade+'</b> — permanent +'+gnew+'/+'+gnew+'.';
+   renderBinder();
+  },15000);
+ };
  $('#indeck').onclick=async()=>{
   try{
    let deck=S.col.deck.slice();const i=deck.indexOf(inst.uid);
@@ -977,10 +1035,12 @@ async function renderMarket(){
  +'<h3 style="font-size:18px">For sale ('+m.listings.length+')</h3>';
  if(!m.listings.length)html+='<p class="small dim">Nothing posted yet. Be the first shop on the strip.</p>';
  m.listings.forEach(l=>{
-  const pr=priceOf(l.card);
-  html+='<div class="trow"><span class="who">'+esc(l.seller)+'</span><span class="small">'+FINLBL[l.card.f]+' '+esc(dname(l.card.i))+' #'+String(l.card.n).padStart(3,'0')+'</span>'
+  const pr=priceOf(l.card),mineRow=(l.seller===(S.me&&S.me.name));
+  html+='<div class="trow"><span class="who">'+esc(mineRow?'you':l.seller)+'</span><span class="small">'+FINLBL[l.card.f]+' '+esc(dname(l.card.i))+' #'+String(l.card.n).padStart(3,'0')+'</span>'
    +(pr!=null?'<span class="small dim">shop value '+money(pr)+'</span>':'')
-   +'<span class="ask">'+money(l.ask)+'</span><button class="btn teal small" data-buy="'+l.id+'">Buy</button></div>';
+   +'<span class="ask">'+money(l.ask)+'</span>'
+   +(mineRow?'<button class="btn red small" data-unlist="'+l.id+'">Take off sale</button>':'<button class="btn teal small" data-buy="'+l.id+'">Buy</button>')
+   +'</div>';
  });
  if(m.econ.feed.length){
   html+='<h3 style="font-size:18px;margin-top:14px">Recent sales</h3>';
@@ -990,6 +1050,9 @@ async function renderMarket(){
  }
  el.innerHTML=html;
  $('#sellcard').onclick=sellModal;
+ el.querySelectorAll('[data-unlist]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+  try{const r=await api('/api/market/unlist','POST',{id:b.dataset.unlist});S.me=r.me;S.col=r.me.col;renderTop();SFX.click();toast('Took your card off sale.');renderMarket()}
+  catch(e){toast(e.message);renderMarket()}});
  el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{b.disabled=true;
   try{const r=await api('/api/market/buy','POST',{id:b.dataset.buy});S.me=r.me;S.col=r.me.col;renderTop();SFX.drawer();toast('Bought '+dname(r.bought.card.i)+' for '+money(r.bought.ask)+'.');renderMarket()}
   catch(e){toast(e.message);renderMarket()}});
@@ -1079,45 +1142,73 @@ function skipRip(){
  fanOut(S.lastPull);
 }
 function flash(col){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:'+col+';z-index:999;pointer-events:none;opacity:1;transition:opacity .55s';document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity='0');setTimeout(()=>f.remove(),650)}
+const RORD={C:0,U:1,R:2,E:3,L:4},FORD={BASE:0,FOIL:1,SKETCH:2,HOLO:3,PRISM:4,GOLD:5,NEON:6,LIM:7};
+function rank(inst){const d=S.byId[inst.i]||{};return (RORD[d.r||'C']||0)*10+(FORD[inst.f]||0)}
+function dwellOf(inst){const r=rank(inst);return r<=1?700:r<=12?850:r<=24?1150:r<=34?1500:1900}
 function fanOut(pulled){
  const stg=$('#stg');const old=$('#pkrays');if(old)old.remove();
  stg.innerHTML='<div class="fan" id="fan"></div>';
- $('#rhint').textContent='TAP EACH CARD TO FLIP IT';
- const fan=$('#fan');const n=pulled.length;const mid=(n-1)/2;
- pulled.forEach((inst,i)=>{
+ $('#rhint').textContent='THE REVEAL';
+ const fan=$('#fan');const n=pulled.length;
+ const seq=pulled.slice().sort((a,b)=>rank(a)-rank(b));
+ RIP.seq=seq;RIP.ri=0;RIP.ws=[];RIP.flipped=0;
+ seq.forEach((inst,i)=>{
   const w=document.createElement('div');w.className='fc';
-  w.style.transform='translate(-50%,-50%) rotate('+((i-mid)*5)+'deg) scale(.3)';
+  w.style.transform='translate(-50%,-50%) translate('+(i*2)+'px,'+(i*3)+'px) rotate('+((i%2?1:-1)*3)+'deg) scale(.9)';
   w.style.zIndex=String(10-i);
   const back=document.createElement('div');back.className='cardback';w.appendChild(back);
-  w.onclick=()=>flipCard(w,inst,fan,n);
-  fan.appendChild(w);
-  const fin='translate(-50%,-50%) rotate('+((i-mid)*9)+'deg) translateX('+((i-mid)*60)+'px) translateY('+(Math.abs(i-mid)*10)+'px)';
-  rT(()=>{w.style.transition='transform .5s cubic-bezier(.2,.9,.3,1.4)';w.style.transform=fin;SFX.click()},RIP.skip?0:(i*115+120));
+  fan.appendChild(w);RIP.ws.push(w);
  });
+ if(RIP.skip){skipRevealAll();return}
+ rT(stepReveal,650);
 }
-function flipCard(w,inst,fan,n){
- if(w.classList.contains('flipped'))return;
- w.classList.add('flipped');w.innerHTML='';
- const prevs=[...fan.querySelectorAll('.fc.flipped')].filter(x=>x!==w);
- prevs.forEach((el,k)=>{el.style.transition='transform .45s cubic-bezier(.2,.9,.3,1.2)';el.style.transform='translate(-50%,-50%) translateY(150px) translateX('+(-130+k*64)+'px) scale(.4) rotate('+((k-2)*3)+'deg)';el.style.zIndex=String(2+k)});
+function stepReveal(){
+ const seq=RIP.seq;if(!seq)return;
+ if(RIP.ri>=seq.length){rT(endRip,800);return}
+ const inst=seq[RIP.ri],w=RIP.ws[RIP.ri],n=seq.length;
+ RIP.ws.slice(0,RIP.ri).forEach((el,k)=>{
+  el.style.transition='transform .5s cubic-bezier(.2,.9,.3,1.2)';
+  el.style.transform='translate(-50%,-50%) translateY(150px) translateX('+(-130+k*64)+'px) scale(.4) rotate('+((k-2)*3)+'deg)';
+  el.style.zIndex=String(2+k);
+ });
  w.style.zIndex='30';
  w.style.transition='transform .45s cubic-bezier(.2,.9,.3,1.25)';
- w.style.transform='translate(-50%,-50%) translateY(-10px) scale(1.2) rotate(-2deg)';
- const def=S.byId[inst.i];
- w.appendChild(cardEl(inst,def,{big:true}));
- finFx(inst.f,w);
- RIP.flipped++;
- if(RIP.flipped===n)rT(endRip,900);
+ w.style.transform='translate(-50%,-50%) translateY(-10px) scale(1.22) rotate(-2deg)';
+ rT(()=>{
+  w.classList.add('flipped');w.innerHTML='';
+  const def=S.byId[inst.i];
+  w.appendChild(cardEl(inst,def,{big:true}));
+  revealFx(inst,w);
+  RIP.flipped++;RIP.ri++;
+  rT(stepReveal,dwellOf(inst));
+ },RIP.skip?0:260);
 }
-function finFx(f,w){
- if(f==='LIM'){SFX.fanfare();confetti(80);flash('rgba(255,214,120,.35)');const s=document.createElement('div');s.className='stamp';s.textContent='LIMITED';w.appendChild(s)}
- else if(f==='GOLD'){SFX.fanfare();confetti(70);flash('rgba(255,214,120,.3)');const s=document.createElement('div');s.className='stamp';s.textContent='GOLD';w.appendChild(s)}
- else if(f==='PRISM'){SFX.glow();confetti(48);flash('rgba(255,255,255,.5)')}
- else if(f==='NEON'){SFX.glow();flash('rgba(35,240,200,.35)')}
- else if(f==='HOLO'){SFX.glow();confetti(34)}
- else if(f==='SKETCH'){confetti(18)}
- else if(f==='FOIL'){SFX.foil()}
+function skipRevealAll(){
+ const seq=RIP.seq,fan=$('#fan'),n=seq.length,mid=(n-1)/2;
+ seq.forEach((inst,i)=>{
+  const w=RIP.ws[i];
+  w.style.transition='transform .4s ease';
+  w.style.transform='translate(-50%,-50%) rotate('+((i-mid)*9)+'deg) translateX('+((i-mid)*60)+'px) translateY('+(Math.abs(i-mid)*10)+'px)';
+  w.classList.add('flipped');w.innerHTML='';
+  w.appendChild(cardEl(inst,S.byId[inst.i],{big:true}));
+  const r=rank(inst);
+  if(r>=25){const st=document.createElement('div');st.className='stamp';st.textContent=FINLBL[inst.f].toUpperCase();w.appendChild(st)}
+ });
+ RIP.ri=seq.length;RIP.flipped=n;
+ rT(endRip,700);
+}
+function stampTag(t){const el=document.createElement('div');el.className='stamp';el.textContent=t;return el}
+function shake(){document.body.classList.add('shk');setTimeout(()=>document.body.classList.remove('shk'),460)}
+function revealFx(inst,w){
+ const d=S.byId[inst.i],rar=d.r||'C';
+ const fl={C:null,U:'rgba(62,142,139,.3)',R:'rgba(62,94,138,.35)',E:'rgba(122,62,138,.45)',L:'rgba(232,184,75,.5)'}[rar];
+ if(rar==='L'){SFX.fanfare();confetti(90);flash(fl);shake();w.appendChild(stampTag(FINLBL[inst.f].toUpperCase()))}
+ else if(rar==='E'){SFX.glow();confetti(55);flash(fl)}
+ else if(rar==='R'){SFX.glow();confetti(30);flash(fl)}
+ else if(rar==='U'){SFX.foil();confetti(14)}
  else SFX.flip();
+ if(rar!=='L'&&(inst.f==='LIM'||inst.f==='GOLD')){SFX.fanfare();confetti(50);flash('rgba(255,214,120,.35)');w.appendChild(stampTag(FINLBL[inst.f].toUpperCase()))}
+ else if(inst.f==='NEON')flash('rgba(35,240,200,.3)');
 }
 function endRip(){
  const rip=$('#rip');
@@ -1128,11 +1219,10 @@ function endRip(){
  $('#donerip').onclick=()=>{rip.classList.remove('on');rip.innerHTML='';S.ripping=false;renderViews();show('binder');SFX.click()};
 }
 function pulled_best(){
- const order={BASE:0,FOIL:1,SKETCH:2,HOLO:3,PRISM:4,GOLD:5,NEON:6,LIM:7};
- let best=null;S.lastPull.forEach(c=>{if(!best||order[c.f]>order[best.f])best=c});
+ let best=null;S.lastPull.forEach(c=>{if(!best||rank(c)>rank(best))best=c});
  if(!best)return{msg:'Cards are in the binder.'};
- const lbl={BASE:'A solid base',FOIL:'A FOIL',SKETCH:'A SKETCH',HOLO:'A HOLO',PRISM:'A PRISM',GOLD:'A GOLD',NEON:'A NEON',LIM:'A LIMITED'};
- return{msg:lbl[best.f]+': '+S.byId[best.i].n+' #'+String(best.n).padStart(3,'0')+'/'+FINMAX[best.f]}}
+ const d=S.byId[best.i];
+ return{msg:FINLBL[best.f]+' '+RARN[d.r||'C']+': '+d.n+' #'+String(best.n).padStart(3,'0')+'/'+FINMAX[best.f]}}
 /* ---- admin desk ---- */
 async function renderAdmin(){
  const el=$('#app .v-admin');
