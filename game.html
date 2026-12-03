@@ -726,7 +726,7 @@ function renderCounter(){
  const lims=S.col.cards.filter(c=>c.f==='LIM').length;
  const worth=S.col.cards.reduce((t,c)=>t+cardValue(S.byId[c.i],c),0);
  el.innerHTML='<div class="h2row"><h2>The Counter</h2><span class="pen">where the packs live</span></div>'
- +'<div class="statline"><span>Binder: '+owned+'/'+S.cards.length+'</span><span>Copies: '+S.col.cards.length+'</span><span>Dupes: '+dupes+'</span><span>Limiteds: '+lims+'</span></div><span>Worth: '+money(worth)+'</span></div>'
+ +'<div class="statline"><span>Binder: '+owned+'/'+S.cards.length+'</span><span>Copies: '+S.col.cards.length+'</span><span>Dupes: '+dupes+'</span><span>Limiteds: '+lims+'</span></div><span id="worthline">Worth: '+money(worth)+'</span></div>'
  +'<div class="tape" id="tape" hidden><div class="tapemove" id="tapemove"></div></div>'
  +(S.me.mailDue
   ?'<div class="pkg"><h4 style="font-family:Anton;font-size:22px">MAIL DAY</h4><div aria-hidden="true" style="width:74px;height:52px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,#D9CBAF 0 10px,#CDBD97 10px 20px);position:relative;box-shadow:3px 3px 0 rgba(30,27,22,.3)"><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:14px;transform:translateX(-50%);background:#B9482F;opacity:.85"></div></div><p class="small">A package came in. +'+money(MAILPAY)+' inside.</p><button class="btn red" id="mail">Tear it open</button></div>'
@@ -750,7 +750,7 @@ function renderCounter(){
  $('#buypack').onclick=()=>buyPack('std');$('#buycrate').onclick=()=>buyPack('crate');
  $('#odds').onclick=oddsModal;
  $('#rules').onclick=rulesModal;
- loadEcon().then(e=>{if(!e)return;const mv=e.m.up.concat(e.m.dn);if(!mv.length)return;const t=$('#tape');if(!t)return;t.hidden=false;$('#tapemove').innerHTML=mv.map((id,k)=>moverLabel(id,k<e.m.up.length?1:-1)).join(' \u00B7 ')+' \u00B7 ';});
+ loadEcon().then(e=>{const wl=$('#worthline');if(wl&&e)wl.textContent='Worth: '+money(S.col.cards.reduce((t,c)=>t+cardValue(S.byId[c.i],c),0));if(!e)return;const mv=e.m.up.concat(e.m.dn);if(!mv.length)return;const t=$('#tape');if(!t)return;t.hidden=false;$('#tapemove').innerHTML=mv.map((id,k)=>moverLabel(id,k<e.m.up.length?1:-1)).join(' \u00B7 ')+' \u00B7 ';});
 }
 async function claimMail(){
  try{const j=await api('/api/mailday','POST',{});S.me=j.me;S.col=j.me.col;SFX.mail();toast('Mail day! '+money(j.pay)+' added'+(j.streak>1?' \u00B7 day '+j.streak+' streak':'')+'.');renderTop();renderCounter()}
