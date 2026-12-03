@@ -87,8 +87,8 @@ button{font-family:inherit}
 .slablab i{position:absolute;left:0;right:0;top:0;height:3.5px;background:var(--red)}
 .slablab b{font-family:Anton;font-size:10px;letter-spacing:.02em;color:var(--ink);white-space:nowrap}
 .slablab span{font-size:6.5px;font-weight:700;color:rgba(30,27,22,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.pocket .slab{transform:scale(.9)}
-.pocket .slab .card{width:150px}
+.pocket .slab{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 10px}
+.pocket .slab .card{width:auto;height:78%}
 /* finishes */
 .card.f-FOIL{box-shadow:4px 5px 0 rgba(62,142,139,.45)}
 .card.f-FOIL::after,.card.f-HOLO::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 60%);background-size:250% 250%;animation:sheen 3.2s linear infinite}
@@ -295,7 +295,7 @@ function cardEl(inst,def,opts){
  if(opts.tilt)d.style.setProperty('--r',((Math.random()*6-3).toFixed(1))+'deg'),d.style.transform='rotate('+d.style.getPropertyValue('--r')+')';
  d.innerHTML='<div class="art">'+cardArt(def,inst,opts)+'</div>'
   +'<div class="cplate"><div class="cname'+(def.n.length>15?' sn':'')+'">'+esc(def.n)+'</div><div class="ckw">'+esc(def.ab)+'</div>'
-  +'<div class="cstats">'+(def.a+(inst.g||0))+'<span style="opacity:.6">/</span>'+(def.h+(inst.g||0))+'</div>'
+  +'<div class="cstats">'+(def.a+gbonus(inst.g))+'<span style="opacity:.6">/</span>'+(def.h+gbonus(inst.g))+'</div>'
   +'<div class="cserial">#'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</div></div>'
   +'<div class="ccost">'+def.c+'</div>'
   +(inst.f!=='BASE'?'<div class="cfin">'+FINLBL[inst.f]+'</div>':'')
@@ -303,7 +303,7 @@ function cardEl(inst,def,opts){
  if(!inst.g){if(opts.tap)d.addEventListener('click',opts.tap);return d;}
  const s=document.createElement('div');s.className='slab';
  const lab=document.createElement('div');lab.className='slablab';
- lab.innerHTML='<i></i><b>PSA '+(8.5+inst.g*0.5).toFixed(1)+'</b><span>'+esc(def.n)+' #'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</span>';
+ lab.innerHTML='<i></i><b>PSA '+inst.g.toFixed(1)+'</b><span>'+esc(def.n)+' #'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</span>';
  s.appendChild(lab);s.appendChild(d);
  if(opts.tap)s.addEventListener('click',opts.tap);
  return s;
@@ -316,7 +316,9 @@ const FINMULT={BASE:1,FOIL:1.7,HOLO:2.6,PRISM:3.1,GOLD:3.8,SKETCH:3.4,NEON:4.4,L
 const RARN={C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary'};
 const RARB={C:18,U:42,R:105,E:240,L:560};
 const KWV={AAA:7,Appraise:6,Array:10,Backorder:4,Bail:7,Bottomless:6,Bowl:8,Buzz:7,Canopy:8,Channel:8,Charge:8,Chill:7,Circling:8,Clip:6,'Coin Fed':5,'Cold Reach':9,Combo:9,'Crown Slide':11,'Deep Bins':9,Demo:6,'Double Stitch':8,Drain:9,Echo:8,Excavate:10,Exchange:5,'Feed Me':8,'Final Call':8,Flavor:5,Illusion:8,Flicker:8,'Floor Test':7,Forecast:7,Fortress:10,Freeze:9,'Full Throw':9,Gaze:8,Grail:8,Grail40:8,Graveyard:11,Grind:7,Guard:8,Haggle:6,Harmony:9,Haunt:10,'Last Call':9,Layers:8,Legacy:11,'Line Cut':7,Lock:8,Lucky:8,'Mark Up':5,Maze:10,Mint:10,'Not For Sale':8,Parry:10,Patience:6,Pickpocket:7,Pivot:8,Refill:5,Rewind:7,Rollers:7,Rollover:8,Rush:9,Scratch:8,'Set Up':9,Shriek:7,Slap:6,Slick:7,'Snap Shut':8,Snipe:9,Special:7,Squeal:6,'Static Field':9,Sturdy:8,Supersize:11,Swarm:11,Swirl:7,Tilt:8,Tithe:5,Vacuum:11,Vend:8,VendH:8,Vortex:11,Warp:12};
-function cardValue(def,inst){if(!def)return 5;const base=RARB[def.r||'C'];const play=Math.min(1.8,Math.max(.7,.7+(def.a*2.2+def.h*1.8+def.c*1.4)/40+(KWV[def.kw]||6)/45));let sb=1;if(inst.n<=10)sb=1.6;else if(inst.n<=50)sb=1.25;else if(inst.n<=150)sb=1.1;const gm=1+(inst.g||0)*.08;const live=(S.econ&&S.econ.p&&S.econ.p[def.id])||null;const dem=live?Math.max(.8,Math.min(1.6,live/(base*FINMULT[inst.f]*play*sb))) :1;return Math.max(5,Math.round(base*FINMULT[inst.f]*play*sb*gm*dem/5)*5)}
+function gmult(g){if(!g)return 1;const T={10:2.6,9.5:1.9,9:1.4,8.5:1.15,8:.95,7.5:.8,7:.65,6.5:.55,6:.45,5.5:.38,5:.3,4:.24,3:.2,2:.16,1:.12};return T[g]||1.15}
+function gbonus(g){return !g?0:(g>=10?2:g>=9?1:0)}
+function cardValue(def,inst){if(!def)return 5;const base=RARB[def.r||'C'];const play=Math.min(1.6,Math.max(.75,.75+(def.a*2.2+def.h*1.8+def.c*1.4)/40+(KWV[def.kw]||6)/45));let sb=1;if(inst.n<=10)sb=1.75;else if(inst.n<=50)sb=1.4;else if(inst.n<=150)sb=1.15;const gm=gmult(inst.g);const live=(S.econ&&S.econ.p&&S.econ.p[def.id])||null;const dem=live?Math.max(.85,Math.min(1.25,live/(base*FINMULT[inst.f]*play*sb))) :1;return Math.max(5,Math.round(base*FINMULT[inst.f]*play*sb*gm*dem/5)*5)}
 function priceOf(inst){if(!S.econ||!S.econ.p||!S.econ.p[inst.i])return null;return Math.max(5,Math.round(S.econ.p[inst.i]*FINMULT[inst.f]/5)*5)}
 function moverLabel(id,dir){const d=(S.econ&&S.econ.d[id])||0;return esc(S.byId[id]?S.byId[id].n:id)+' '+(dir>0?'\u25B2':'\u25BC')+Math.abs(d)+'%'}
 /* ---- top bar + nav ---- */
@@ -840,21 +842,21 @@ function detailModal(inst){
  +'<div style="flex:1;min-width:200px"><h3>'+esc(def.n)+'</h3>'
  +'<p class="small"><b>'+FAC[def.fa].n+'</b> · '+FINLBL[inst.f]+' '+RARN[def.r||'C']+' · serial #'+String(inst.n).padStart(3,'0')+'/'+FINMAX[inst.f]+'</p>'
 +'<p class="small">book value '+money(cardValue(def,inst))+'</p>'
- +(inst.g?'<p class="small" style="color:var(--red);font-weight:700">Graded PSA '+(8.5+inst.g*0.5).toFixed(1)+' · +'+inst.g+'/+'+inst.g+' stats</p>':'')
+ +(inst.g?'<p class="small" style="color:var(--red);font-weight:700">Graded PSA '+inst.g.toFixed(1)+(gbonus(inst.g)?' · +'+gbonus(inst.g)+'/+'+gbonus(inst.g)+' stats':'')+'</p>':'')
  +'<p class="pen" style="font-size:19px;margin:10px 0">\u201C'+esc(def.fl)+'\u201D</p>'
  +'<p class="small dim">'+esc(def.ab)+'</p>'
  +'<p class="small" style="margin-top:8px">You own '+count+' cop'+(count===1?'y':'ies')+'.</p>'
  +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
- +(!inst.g?'<button class="btn red small" id="grd">Send for grading (¢50)</button>':'')
+ +('<button class="btn red small" id="grd">'+(inst.g?'Re-grade (¢50)':'Send for grading (¢50)')+'</button>')
  +'<button class="btn small" id="indeck">'+(S.col.deck.includes(inst.uid)?'Remove from deck':'Add to deck')+'</button>'
  +'<button class="btn small" id="hunt">'+(huntMark(inst)?'Unmark hunt':'Mark for hunt')+'</button>'
- +'</div><p class="small dim" style="margin-top:8px">Grading costs 50 credits and takes 15 seconds on the slab press. Any card can be graded. Permanently boosts this copy +1/+1 per grade (max PSA 9.5).</p></div></div>');
+ +'</div><p class="small dim" style="margin-top:8px">Grading costs 50 credits and takes 15 seconds on the slab press. Any card can be graded. The grader rolls a PSA grade from 1.0 to 10.0: most cards land between 8 and 9.5, and a 10 is a gem. The new grade replaces the old one, and the stat bonus follows it (+1/+1 at 9 or better, +2/+2 at a 10).</p></div></div>');
  $('#bigcard').appendChild(cardEl(inst,def,{big:true}));
  const g=$('#grd');if(g)g.onclick=async()=>{
   if((S.me.credit||0)<50){toast('Grading costs 50 credits. You have '+S.me.credit+'.');return}
   SFX.click();
   try{const j=await api('/api/grade','POST',{uid:inst.uid});S.col=j.me.col;S.me=j.me;renderTop()}catch(e){toast(e.message);return}
-  const gnew=inst.g+1,grade='PSA '+(8.5+gnew*0.5).toFixed(1);
+  const ni=j.me.col.cards.find(x=>x.uid===inst.uid);const gnew=(j.graded&&j.graded.g!=null)?j.graded.g:ni.g,gb=gbonus(gnew),grade='PSA '+gnew.toFixed(1);
   modal('<h3>The Slab Press</h3><p class="small dim">'+esc(def.n)+' goes in raw. It comes out sealed and stamped.</p>'
    +'<div style="border:2.5px solid var(--ink);background:var(--paper2);padding:18px;margin:12px 0;box-shadow:5px 5px 0 rgba(30,27,22,.2)">'
    +'<div id="slabstage" style="height:150px;display:flex;align-items:center;justify-content:center"></div>'
@@ -867,12 +869,12 @@ function detailModal(inst){
   setTimeout(()=>{
    SFX.stamp();
    box.innerHTML='';
-   const done=cardEl(inst,def,{mini:true});done.style.position='relative';
+   const done=cardEl(ni,def,{mini:true});done.style.position='relative';
    const stamp=document.createElement('div');
    stamp.style.cssText='position:absolute;top:8px;right:10px;background:var(--red);color:#fff;font-family:Anton;font-size:15px;padding:4px 9px;border:2px solid var(--ink);box-shadow:2px 2px 0 rgba(30,27,22,.4);transform:rotate(8deg);animation:pop .4s both';
    stamp.textContent=grade;done.appendChild(stamp);
    box.appendChild(done);
-   st.innerHTML='Sealed. This copy is now <b>'+grade+'</b> — permanent +'+gnew+'/+'+gnew+'.';
+   st.innerHTML='Sealed. This copy is now <b>'+grade+'</b>'+(gb?' — permanent +'+gb+'/+'+gb+'.':'.');
    renderBinder();
   },15000);
  };
