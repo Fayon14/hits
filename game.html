@@ -277,7 +277,7 @@ async function api(path,method,body){
   const o={method:method||'GET',headers:{}};
   if(S.auth&&S.auth.token)o.headers['Authorization']='Bearer '+S.auth.token;
   if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
-  let r;try{r=await fetch(API+path,o)}catch(e){toast('No connection. Reopen when you have internet.');throw e}
+  let r;try{r=await fetch(API+path,o)}catch(e){toast(location.protocol==='file:'?'Your browser blocked the connection (an extension often does this). Try an incognito window, or just play at '+LIVE:'No connection. Reopen when you have internet.');throw e}
   if(r.status===401){logout(true);throw new Error('session expired')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||('error '+r.status));
