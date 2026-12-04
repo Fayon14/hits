@@ -10,6 +10,12 @@ const puppeteer=require('puppeteer-core');const chromium=require('@sparticuz/chr
  await p.waitForFunction(()=>S.me&&S.me.name==='v3chk2',{timeout:30000});
  const credit=await p.evaluate(()=>S.me.credit);
  console.log('login ok, credit',credit);
+ if(credit<220){
+  await p.evaluate(async()=>{await fetch('/api/job/start',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+S.auth.token},body:JSON.stringify({id:'restock'})})});
+  await new Promise(r=>setTimeout(r,37500));
+  const c2=await p.evaluate(async()=>{const r=await fetch('/api/job/claim',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+S.auth.token},body:'{}'});const j=await r.json();return j.me?j.me.credit:JSON.stringify(j)});
+  console.log('after restock claim:',c2);
+ }
  // counter
  const hasBrowse=await p.evaluate(()=>!!$('#pkbrowse'));
  console.log('browse btn:',hasBrowse);
@@ -26,31 +32,34 @@ const puppeteer=require('puppeteer-core');const chromium=require('@sparticuz/chr
  st=await p.evaluate(()=>{const r=document.querySelector('.pbrow');return{hot:[].map.call(r.children,c=>c.classList.contains('hot')),scroll:r.scrollLeft}});
  console.log('after scroll:',JSON.stringify(st));
  await p.screenshot({path:'v31_browser2.png'});
- await p.click('#pbclose');await new Promise(r=>setTimeout(r,300));
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#pbclose');await new Promise(r=>setTimeout(r,300));
  const closed=await p.evaluate(()=>!$('#rip').classList.contains('on'));
  console.log('closed:',closed);
  // rip fresh pack
- await p.click('#buypack');await p.waitForFunction(()=>$('#rip').classList.contains('on'),{timeout:8000});
- await p.click('#pk');await new Promise(r=>setTimeout(r,1800));
+ p.on('response',r=>{if(r.url().includes('/api/pack'))console.log('pack api:',r.status())});
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#buypack');
+ try{await p.waitForFunction(()=>document.querySelector('#rip')&&document.querySelector('#rip').classList.contains('on'),{timeout:8000})}
+ catch(e){const t=await p.evaluate(()=>({rip:document.querySelector('#rip')?document.querySelector('#rip').className:'none',toast:(document.querySelector('.toast')||{}).textContent||'',dis:document.querySelector('#buypack')?document.querySelector('#buypack').disabled:null}));console.log('NO RIP:',JSON.stringify(t));throw e}
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#pk');await new Promise(r=>setTimeout(r,1800));
  st=await p.evaluate(()=>{const rvs=$('#rvs');return{cells:rvs.children.length,flipped:[].map.call(rvs.children,c=>c.classList.contains('flipped')),hot:[].map.call(rvs.children,c=>c.classList.contains('hot')),cnt:$('#revcount')?$('#revcount').textContent:'',bar:!!$('#donerip'),hint:$('#rhint').textContent}});
  console.log('reveal:',JSON.stringify(st));
  await p.screenshot({path:'v31_reveal1.png'});
- await p.click('#rvn');await new Promise(r=>setTimeout(r,900));
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#rvn');await new Promise(r=>setTimeout(r,900));
  st=await p.evaluate(()=>{const rvs=$('#rvs');return{flipped:[].map.call(rvs.children,c=>c.classList.contains('flipped')),cnt:$('#revcount').textContent,scroll:Math.round(rvs.scrollLeft)}});
  console.log('after next:',JSON.stringify(st));
  await p.screenshot({path:'v31_reveal2.png'});
- await p.click('#rvn');await p.click('#rvn');await new Promise(r=>setTimeout(r,900));
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#rvn');await p.evaluate(sel=>document.querySelector(sel).click(),'#rvn');await new Promise(r=>setTimeout(r,900));
  await p.screenshot({path:'v31_reveal3.png'});
- await p.click('#donerip');await new Promise(r=>setTimeout(r,500));
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#donerip');await new Promise(r=>setTimeout(r,500));
  console.log('binder shown:',await p.evaluate(()=>S.view));
  // skip path
  await p.evaluate(()=>show('counter'));await new Promise(r=>setTimeout(r,300));
- await p.click('#buypack');await p.waitForFunction(()=>$('#rip').classList.contains('on'),{timeout:8000});
- await p.click('#ripskip');await new Promise(r=>setTimeout(r,700));
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#buypack');await p.waitForFunction(()=>$('#rip').classList.contains('on'),{timeout:8000});
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#ripskip');await new Promise(r=>setTimeout(r,700));
  st=await p.evaluate(()=>{const rvs=$('#rvs');return{flipped:[].map.call(rvs.children,c=>c.classList.contains('flipped')),cnt:$('#revcount')?$('#revcount').textContent:'',bars:document.querySelectorAll('#donerip').length,hot:[].map.call(rvs.children,c=>c.classList.contains('hot'))}});
  console.log('skip reveal:',JSON.stringify(st));
  await p.screenshot({path:'v31_skip.png'});
- await p.click('#donerip');await new Promise(r=>setTimeout(r,300));
+ await p.evaluate(sel=>document.querySelector(sel).click(),'#donerip');await new Promise(r=>setTimeout(r,300));
  // admin UI (fake endpoints)
  await p.evaluate(()=>{
   const users=[{name:'stewiefeh',credit:1234,cards:24,lim:2,luck:1,pitL:0,pitN:0},{name:'v3chk2',credit:555,cards:25,lim:1,luck:1.2,pitL:0,pitN:0}];
