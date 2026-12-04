@@ -312,7 +312,7 @@ function ownedCount(cid){return S.col.cards.filter(c=>c.i===cid).length}
 function dupeCount(inst){return S.col.cards.filter(c=>c.i===inst.i&&c.uid!==inst.uid).length}
 /* ---- economy: live shop values ---- */
 async function loadEcon(force){if(!S.econ||force||Date.now()-S.econ.at>90000){try{const e=await api('/api/econ');e.at=Date.now();S.econ=e}catch(e){}}return S.econ}
-const FINMULT={BASE:1,FOIL:2.2,HOLO:4.2,PRISM:6.5,GOLD:9.5,SKETCH:11,NEON:13,LIM:18};
+const FINMULT={BASE:1,FOIL:2.2,HOLO:4.2,PRISM:6.5,GOLD:10,SKETCH:12,NEON:15,LIM:120};
 const RARN={C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary'};
 const RARB={C:20,U:36,R:80,E:170,L:380};
 const KWV={AAA:7,Appraise:6,Array:10,Backorder:4,Bail:7,Bottomless:6,Bowl:8,Buzz:7,Canopy:8,Channel:8,Charge:8,Chill:7,Circling:8,Clip:6,'Coin Fed':5,'Cold Reach':9,Combo:9,'Crown Slide':11,'Deep Bins':9,Demo:6,'Double Stitch':8,Drain:9,Echo:8,Excavate:10,Exchange:5,'Feed Me':8,'Final Call':8,Flavor:5,Illusion:8,Flicker:8,'Floor Test':7,Forecast:7,Fortress:10,Freeze:9,'Full Throw':9,Gaze:8,Grail:8,Grail40:8,Graveyard:11,Grind:7,Guard:8,Haggle:6,Harmony:9,Haunt:10,'Last Call':9,Layers:8,Legacy:11,'Line Cut':7,Lock:8,Lucky:8,'Mark Up':5,Maze:10,Mint:10,'Not For Sale':8,Parry:10,Patience:6,Pickpocket:7,Pivot:8,Refill:5,Rewind:7,Rollers:7,Rollover:8,Rush:9,Scratch:8,'Set Up':9,Shriek:7,Slap:6,Slick:7,'Snap Shut':8,Snipe:9,Special:7,Squeal:6,'Static Field':9,Sturdy:8,Supersize:11,Swarm:11,Swirl:7,Tilt:8,Tithe:5,Vacuum:11,Vend:8,VendH:8,Vortex:11,Warp:12};
