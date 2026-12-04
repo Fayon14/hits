@@ -1,0 +1,43 @@
+const puppeteer=require('puppeteer-core');const chromium=require('@sparticuz/chromium');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const b=await puppeteer.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:'shell',defaultViewport:{width:520,height:940,deviceScaleFactor:2}});
+ const p=await b.newPage();
+ const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('https://hits.fayon14.workers.dev/',{waitUntil:'networkidle2'});
+ await wait(1200);
+ await p.type('#un','v3chk2');await p.type('#pw','v3pass123');
+ await p.evaluate(()=>document.querySelector('#log').click());
+ await wait(2600);
+ const TOKEN=await p.evaluate(()=>{const a=JSON.parse(localStorage.getItem('hits_auth')||'{}');return a.token||''});
+ const api=async(u,m,bd)=>p.evaluate(async(u,m,bd,tok)=>{
+  const r=await fetch(u,{method:m||'GET',headers:{'content-type':'application/json','authorization':'Bearer '+tok},body:bd?JSON.stringify(bd):undefined});return r.json();
+ },u,m,bd,TOKEN);
+ await api('/api/job/start','POST',{id:'restock'});
+ await wait(36500);
+ let j=await api('/api/job/claim','POST',{});console.log('restock:',j.me?j.me.credit:JSON.stringify(j));
+ await api('/api/job/start','POST',{id:'night'});
+ await wait(46500);
+ j=await api('/api/job/claim','POST',{});console.log('night:',j.me?j.me.credit:JSON.stringify(j));
+ await p.reload();await wait(2500);
+ const btn=await p.evaluate(()=>{const el=document.querySelector('#buyvault');return el?el.disabled:'nobtn'});
+ console.log('vault btn disabled:',btn);
+ if(btn===true){console.log('vault still unaffordable, aborting');await b.close();return}
+ await p.evaluate(()=>{const el=document.querySelector('#buyvault');if(el)el.click()});
+ await wait(1400);
+ await p.evaluate(()=>{const pk=document.querySelector('#pk');if(pk)pk.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))});
+ await wait(1300);
+ await p.screenshot({path:'v3_vault_reel.png'});
+ await wait(2300);
+ await p.screenshot({path:'v3_vault_flip.png'});
+ await p.evaluate(()=>{const s=document.querySelector('#ripskip');if(s)s.click()});
+ await wait(2600);
+ const bar=await p.evaluate(()=>{const d=document.querySelector('#donerip');return d?d.textContent.slice(0,160):'NOBAR'});
+ console.log('end bar:',bar,'| count:',await p.evaluate(()=>document.querySelectorAll('#donerip').length));
+ await p.screenshot({path:'v3_vault_end.png'});
+ await p.evaluate(()=>{const d=document.querySelector('#donerip');if(d)d.click()});
+ await wait(1500);
+ await p.screenshot({path:'v3_binder.png'});
+ console.log('PAGE ERRORS:',errs.length?errs.join(' | '):'none');
+ await b.close();
+})().catch(e=>{console.error('FATAL',e.message);process.exit(1)});

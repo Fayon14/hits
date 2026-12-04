@@ -1,6 +1,6 @@
 /* HITS worker · serves the game + the whole API. Module syntax backed by a Durable Object (SQLite) store. */
 import{DurableObject}from'cloudflare:workers';
-const VER='hits-v3.0';
+const VER='hits-v3.0.1';
 const ADMIN='stewiefeh';
 /* grading: server-side weighted roll, PSA 1.0 to 10.0. A new grade replaces the old one. */
 const GTAB=[[10,2],[9.5,7],[9,15],[8.5,24],[8,20],[7.5,13],[7,8],[6.5,4.5],[6,2.5],[5.5,1.5],[5,1],[4,.6],[3,.4],[2,.2],[1,.1]];
