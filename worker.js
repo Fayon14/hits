@@ -46,7 +46,7 @@ async function handle(req){
 }
 async function page(att){
  const html=new TextDecoder().decode(Uint8Array.from(atob(HTML_B64),c=>c.charCodeAt(0)));
- const h={'content-type':'text/html; charset=utf-8','cache-control':'no-store'};
+ const h={'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-length':String(new TextEncoder().encode(html).length)};
  if(att)h['content-disposition']='attachment; filename="hits.html"';
  Object.keys(CORS).forEach(k=>h[k]=CORS[k]);
  return new Response(html,{headers:h});
