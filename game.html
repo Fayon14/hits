@@ -1137,8 +1137,8 @@ function ripFlow(pulled,kind){
   +'</div></div>';
  $('#ripskip').onclick=skipRip;
  let gone=false;const go=()=>{if(gone)return;gone=true;doRip()};
- $('#pk').addEventListener('pointerdown',go,{once:true});
- $('#pk').addEventListener('click',go,{once:true});
+ const tapgo=(el)=>{if(el){el.addEventListener('pointerdown',go,{once:true});el.addEventListener('click',go,{once:true})}};
+ tapgo($('#pk'));tapgo($('#stg'));tapgo($('#rhint'));
  rT(()=>{const p=$('#pk');if(p){p.addEventListener('pointerdown',go,{once:true});p.addEventListener('click',go,{once:true})}},150);
 }
 function doRip(){
