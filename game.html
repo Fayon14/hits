@@ -318,6 +318,13 @@ button.adrow:hover{background:rgba(185,72,47,.09)}
 /* ---- admin accordion ---- */
 .adpanel{border:2px solid var(--ink);background:var(--paper);padding:10px 12px;margin:0 0 4px;box-shadow:4px 4px 0 rgba(30,27,22,.18)}
 .adrow.open{background:rgba(217,164,65,.25)}
+.pwT,.pwB{transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .55s}
+.ripped .pwT{transform:translate(-30px,-54px) rotate(-17deg);opacity:0}
+.ripped .pwB{transform:translateY(9px) rotate(1.5deg);clip-path:polygon(0 4%,6% 1%,14% 5%,22% 0,31% 4%,40% 1%,50% 5%,59% 0,68% 4%,77% 1%,86% 5%,94% 0,100% 3%,100% 100%,0 100%)}
+.tearSvg{position:absolute;left:-6px;right:-6px;top:37px;width:calc(100% + 12px);height:20px;opacity:0;transition:opacity .18s;z-index:3;pointer-events:none}
+.ripped .tearSvg{opacity:1}
+.shred{position:absolute;width:12px;height:9px;border:1px solid rgba(30,27,22,.5);box-shadow:1px 1px 0 rgba(0,0,0,.3);z-index:4;pointer-events:none}
+.ledger{margin-top:18px;padding:14px;border:2px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 rgba(30,27,22,.25)}
 </style>
 </head>
 <body>
@@ -1130,6 +1137,22 @@ function renderTitle(){
  $('#reg').onclick=()=>doAuth('/api/register');
  $('#log').onclick=()=>doAuth('/api/login');
 }
+function ledgerHtml(){
+ const st=S.me.stats||{std:0,crate:0,vault:0,pulled:0};
+ const packs=(st.std||0)+(st.crate||0)+(st.vault||0);
+ let best='';
+ if(st.best&&S.byId[st.best.i]){const d=S.byId[st.best.i];best='<p class="small" style="margin-top:8px">Best pull ever: <b>'+FINLBL[st.best.f]+' '+RARN[d.r||'C']+': '+esc(d.n)+'</b> #'+String(st.best.n).padStart(3,'0')+'/'+FINMAX[st.best.f]+'</p>'}
+ else if(packs>0)best='<p class="small dim" style="margin-top:8px">Packs are on the board. Your best pull stamps in here.</p>';
+ else best='<p class="small dim" style="margin-top:8px">Nothing on the ledger yet. It starts with your first pack.</p>';
+ return '<div class="ledger"><div class="h2row"><h2>The Ledger</h2><span class="pen">every pack you have opened</span></div>'
+  +'<div class="chiprow">'
+  +'<span class="chip"><b>'+packs+'</b> packs ripped</span>'
+  +'<span class="chip"><b>'+(st.std||0)+'</b> fresh</span>'
+  +'<span class="chip"><b>'+(st.crate||0)+'</b> crates</span>'
+  +'<span class="chip gold"><b>'+(st.vault||0)+'</b> vaults</span>'
+  +'<span class="chip"><b>'+(st.pulled||0)+'</b> cards pulled</span>'
+  +'</div>'+best+'</div>';
+}
 function renderCounter(){
  const el=$('#app .v-counter');
  const owned=new Set(S.col.cards.map(c=>c.i)).size;
@@ -1160,6 +1183,7 @@ function renderCounter(){
   +'<div class="pkmid"><h4>The Vault</h4><p class="small">6 cards from the rare bins only, every one Rare tier or better, a guaranteed Prism-or-better finish, and a real shot at Neon and Limited.</p></div>'
   +'<div class="pkbuy"><div class="price">'+money(VAULTCOST)+'</div><button class="btn gold" id="buyvault" '+(S.me.credit<VAULTCOST?'disabled':'')+'>Unlock it</button></div></div>'
  +'</div>'
+ +ledgerHtml()
  +'<div class="counterlinks">'
  +'<details><summary>The odds sheet</summary><div style="padding:0 14px 14px"><table class="oddsgrid"><tr><th>Finish</th><th>Fresh Pack</th><th>The Crate</th><th>The Vault</th></tr>'
   +'<tr><td>Base</td><td>68%</td><td>42%</td><td>30%</td></tr>'
@@ -1551,8 +1575,9 @@ function ripFlow(pulled,kind){
  const bg=crate?'linear-gradient(160deg,#4A3A2A,#2E211A 60%,#4A3A2A)':'linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F)';
  const topbg=crate?'repeating-linear-gradient(90deg,#3A2E22 0 8px,#5A4632 8px 16px)':'repeating-linear-gradient(90deg,#8E3320 0 8px,#B9482F 8px 16px)';
  stg.innerHTML='<div class="packwrap" id="pk">'
-  +'<div class="half top" style="position:absolute;left:-2px;right:-2px;top:-10px;height:48px;border:2px solid var(--ink);background:'+topbg+';z-index:2"></div>'
-  +'<div class="half bot" style="position:absolute;inset:0;border:2px solid var(--ink);background:'+bg+';box-shadow:6px 6px 0 rgba(0,0,0,.4)">'
+  +'<div class="half top pwT" style="position:absolute;left:-2px;right:-2px;top:-10px;height:48px;border:2px solid var(--ink);background:'+topbg+';z-index:2"></div>'
+  +'<svg class="tearSvg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,15 14,5 30,14 46,4 62,13 78,5 94,14 110,4 126,13 142,5 158,14 174,4 190,13 206,5 222,14 236,6 240,15" fill="none" stroke="var(--ink)" stroke-width="2.5"/></svg>'
+  +'<div class="half bot pwB" style="position:absolute;inset:0;border:2px solid var(--ink);background:'+bg+';box-shadow:6px 6px 0 rgba(0,0,0,.4)">'
   +'<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 3px,transparent 3px 9px);mix-blend-mode:overlay"></div>'
   +'<div style="position:absolute;top:56px;left:0;right:0;text-align:center;color:var(--mustard);font-weight:700;font-size:10px;letter-spacing:.3em">'+(crate?'THE CRATE &middot; SET 01':'FRESH PRINT &middot; SET 01')+'</div>'
   +'<div style="position:absolute;top:86px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:52px;letter-spacing:.08em;text-shadow:3px 3px 0 rgba(0,0,0,.35)">'+(crate?'CRATE':'HITS')+'</div>'
@@ -1566,14 +1591,6 @@ function ripFlow(pulled,kind){
  tapgo($('#pk'));tapgo($('#stg'));tapgo($('#rhint'));
  rT(()=>{const p=$('#pk');if(p){p.addEventListener('pointerdown',go,{once:true});p.addEventListener('click',go,{once:true})}},150);
 }
-function doRip(){
- const pk=$('#pk');const sk=$('#ripskip');if(sk)sk.style.display='none';
- if(!pk){startReveal(S.lastPull);return}
- SFX.tear();pk.classList.add('shake');
- $('#rhint').textContent='';
- rT(()=>{pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on');SFX.foil();confetti(RIP.n>5?18:10);flash('rgba(255,244,214,.25)')},430);
- rT(()=>startReveal(S.lastPull),1120);
-}
 function skipRip(){
  RIP.skip=true;RIP.timers.forEach(clearTimeout);RIP.timers=[];
  const sk=$('#ripskip');if(sk)sk.style.display='none';
@@ -1585,8 +1602,22 @@ function doRip(){
  if(!pk){startReveal(S.lastPull);return}
  SFX.tear();pk.classList.add('shake');
  $('#rhint').textContent='';
- rT(()=>{pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on');SFX.foil();confetti(RIP.n>5?18:10);flash('rgba(255,244,214,.25)')},430);
+ rT(()=>{pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on');SFX.foil();confetti(RIP.n>5?18:10);shreds();flash('rgba(255,244,214,.25)')},430);
  rT(()=>startReveal(S.lastPull),1120);
+}
+function shreds(){
+ const stg=$('#stg'),pw=$('#pk');if(!stg||!pw)return;
+ const r=pw.getBoundingClientRect(),sr=stg.getBoundingClientRect();
+ for(let i=0;i<16;i++){
+  const el=document.createElement('div');el.className='shred';
+  el.style.left=(r.left-sr.left+Math.random()*r.width)+'px';
+  el.style.top=(r.top-sr.top+6+Math.random()*34)+'px';
+  el.style.background=Math.random()<.5?'#CDBD97':'#B9482F';
+  el.style.transform='rotate('+Math.floor(Math.random()*4)*90+'deg)';
+  stg.appendChild(el);
+  const dx=Math.random()*280-140,dy=60+Math.random()*180,rot=Math.random()*720-360;
+  el.animate([{transform:el.style.transform,opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)',opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>el.remove();
+ }
 }
 function flash(col){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:'+col+';z-index:999;pointer-events:none;opacity:1;transition:opacity .55s';document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity='0');setTimeout(()=>f.remove(),650)}
 const RORD={C:0,U:1,R:2,E:3,L:4},FORD={BASE:0,FOIL:1,SKETCH:2,HOLO:3,PRISM:4,GOLD:5,NEON:6,LIM:7};
