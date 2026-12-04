@@ -1093,7 +1093,7 @@ async function buyPack(kind){
  if(S.me.credit<cost){toast('Short on credit. Wins and mail day pay the bills.');return}
  try{
   const j=await api('/api/pack','POST',{t:kind||'std'});
-  S.me=j.me;S.col=j.me.col;renderTop();ripFlow(j.pulled,kind||'std');
+  S.me=j.me;S.col=j.me.col;renderTop();if(!S.view||S.view==='counter')renderCounter();ripFlow(j.pulled,kind||'std');
  }catch(e){toast(e.message)}
 }
 function oddsModal(){
