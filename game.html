@@ -278,11 +278,6 @@ summary{font-weight:700;cursor:pointer;font-size:13px;text-transform:uppercase;l
 .oddsgrid th{background:rgba(30,27,22,.08);font-weight:800}
 .btn.gold{background:#E8B84B;color:#1E1B16}
 .btn.gold:hover{background:#F2CA66}
-.reelwrap{position:relative;overflow:hidden;height:262px;margin:10px auto 0;width:100%;border-top:2px dashed var(--ink);border-bottom:2px dashed var(--ink);background:linear-gradient(180deg,rgba(30,27,22,.08),rgba(30,27,22,0) 35%,rgba(30,27,22,.08))}
-.reelmark{position:absolute;left:50%;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--red);z-index:6;box-shadow:0 0 12px rgba(185,72,47,.6)}
-.reelstrip{position:absolute;left:50%;top:50%;display:flex;gap:26px;align-items:center;will-change:transform}
-.rf{flex:0 0 auto;width:168px;display:flex;justify-content:center;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
-.rf .cardback{width:168px;height:235px}
 .adsearch{display:flex;gap:8px;margin-top:12px}
 .adsearch input{flex:1;max-width:340px;border:2px solid var(--ink);padding:8px 10px;font:inherit;background:var(--paper)}
 .adtable{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 rgba(30,27,22,.25);margin-top:10px}
@@ -298,6 +293,31 @@ button.adrow:hover{background:rgba(185,72,47,.09)}
 .adedit .row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
 .adedit select{max-width:260px;border:2px solid var(--ink);padding:6px;font:inherit;background:var(--paper)}
 .adcards{display:flex;flex-wrap:wrap;gap:6px}
+/* ---- reveal carousel ---- */
+.revscroll{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1 1 auto;min-width:0;align-items:center;padding:8px 14vw 14px;scrollbar-width:none;cursor:grab}
+.revscroll::-webkit-scrollbar{display:none}
+.rvc{flex:0 0 auto;scroll-snap-align:center;perspective:1100px;opacity:.55;transform:scale(.94);transition:opacity .25s,transform .25s}
+.rvc.hot{opacity:1;transform:scale(1)}
+.rvflip{position:relative;width:min(62vw,272px);aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.35,.7,.3,1)}
+.rvc.flipped .rvflip{transform:rotateY(180deg)}
+.rvface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.rvface .card{--cw:min(62vw,272px);box-shadow:6px 8px 0 rgba(0,0,0,.45)}
+.rvb{transform:rotateY(180deg)}
+.revnav{border:2px solid var(--ink);background:var(--paper);color:var(--ink);width:42px;height:42px;font-size:18px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.4);flex:none}
+.revnav:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.revbar{position:relative;z-index:5;background:var(--paper);border:2px solid var(--ink);padding:10px 18px;box-shadow:4px 4px 0 rgba(0,0,0,.4);text-align:center;max-width:88vw}
+.revcount{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;opacity:.65;margin-bottom:2px}
+/* ---- pack browser ---- */
+.pbrow{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1 1 auto;min-width:0;align-items:stretch;padding:8px 10vw 14px;scrollbar-width:none}
+.pbrow::-webkit-scrollbar{display:none}
+.pbcell{flex:0 0 auto;scroll-snap-align:center;width:min(74vw,320px);background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.4);padding:14px;text-align:center;opacity:.55;transform:scale(.95);transition:opacity .25s,transform .25s;display:flex;flex-direction:column;justify-content:space-between}
+.pbcell.hot{opacity:1;transform:scale(1)}
+.pbart{position:relative;height:170px;border:2px solid var(--ink);margin-bottom:10px;overflow:hidden}
+.pbcell h4{font-family:Anton,sans-serif;font-size:24px;letter-spacing:.04em;margin-bottom:4px}
+.pbcell .pbprice{font-family:Anton,sans-serif;font-size:20px;color:var(--red);margin:6px 0}
+/* ---- admin accordion ---- */
+.adpanel{border:2px solid var(--ink);background:var(--paper);padding:10px 12px;margin:0 0 4px;box-shadow:4px 4px 0 rgba(30,27,22,.18)}
+.adrow.open{background:rgba(217,164,65,.25)}
 </style>
 </head>
 <body>
@@ -1128,6 +1148,7 @@ function renderCounter(){
  +(S.me.mailDue
   ?'<div class="pkg"><h4 style="font-family:Anton;font-size:22px">MAIL DAY</h4><div aria-hidden="true" style="width:74px;height:52px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,#D9CBAF 0 10px,#CDBD97 10px 20px);position:relative;box-shadow:3px 3px 0 rgba(30,27,22,.3)"><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:14px;transform:translateX(-50%);background:#B9482F;opacity:.85"></div></div><p class="small">A package came in. +'+money(MAILPAY)+' inside.</p><button class="btn red" id="mail">Tear it open</button></div>'
   :'<p class="small dim pen" style="font-size:15px">next mail day: tomorrow</p>')
+ +'<button class="btn gold" id="pkbrowse" style="width:100%;margin:12px 0 2px;padding:12px">Browse the packs</button>'
  +'<div class="packrow">'
  +'<div class="shopcard pk-fresh"><div class="packart"><div class="palabel">HITS</div><div class="pasub">FRESH PRINT</div></div>'
   +'<div class="pkmid"><h4>Fresh Pack</h4><p class="small">5 cards. Every card unique, every copy numbered. One Foil-or-better, minimum.</p></div>'
@@ -1155,7 +1176,7 @@ function renderCounter(){
  +'</div>';
  const m=$('#mail');if(m)m.onclick=claimMail;
  $('#buypack').onclick=()=>buyPack('std');$('#buycrate').onclick=()=>buyPack('crate');$('#buyvault').onclick=()=>buyPack('vault');
- $('#rules').onclick=rulesModal;
+ $('#rules').onclick=rulesModal;$('#pkbrowse').onclick=packBrowser;
  loadEcon().then(e=>{const wl=$('#worthline b');if(wl&&e)wl.textContent=money(S.col.cards.reduce((t,c)=>t+cardValue(S.byId[c.i],c),0));if(!e)return;const mv=e.m.up.concat(e.m.dn);if(!mv.length)return;const t=$('#tape');if(!t)return;t.hidden=false;$('#tapemove').innerHTML=mv.map((id,k)=>moverLabel(id,k<e.m.up.length?1:-1)).join(' · ')+' · ';});
 }
 async function claimMail(){
@@ -1547,102 +1568,30 @@ function ripFlow(pulled,kind){
 }
 function doRip(){
  const pk=$('#pk');const sk=$('#ripskip');if(sk)sk.style.display='none';
- if(!pk){startReel(S.lastPull);return}
+ if(!pk){startReveal(S.lastPull);return}
  SFX.tear();pk.classList.add('shake');
  $('#rhint').textContent='';
  rT(()=>{pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on');SFX.foil();confetti(RIP.n>5?18:10);flash('rgba(255,244,214,.25)')},430);
- rT(()=>startReel(S.lastPull),1120);
+ rT(()=>startReveal(S.lastPull),1120);
 }
 function skipRip(){
  RIP.skip=true;RIP.timers.forEach(clearTimeout);RIP.timers=[];
  const sk=$('#ripskip');if(sk)sk.style.display='none';
  const pk=$('#pk');if(pk){pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on')}
- startReel(S.lastPull);
+ SFX.foil();startReveal(S.lastPull);
+}
+function doRip(){
+ const pk=$('#pk');const sk=$('#ripskip');if(sk)sk.style.display='none';
+ if(!pk){startReveal(S.lastPull);return}
+ SFX.tear();pk.classList.add('shake');
+ $('#rhint').textContent='';
+ rT(()=>{pk.classList.add('ripped');const r=$('#pkrays');if(r)r.classList.add('on');SFX.foil();confetti(RIP.n>5?18:10);flash('rgba(255,244,214,.25)')},430);
+ rT(()=>startReveal(S.lastPull),1120);
 }
 function flash(col){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:'+col+';z-index:999;pointer-events:none;opacity:1;transition:opacity .55s';document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity='0');setTimeout(()=>f.remove(),650)}
 const RORD={C:0,U:1,R:2,E:3,L:4},FORD={BASE:0,FOIL:1,SKETCH:2,HOLO:3,PRISM:4,GOLD:5,NEON:6,LIM:7};
 function rank(inst){const d=S.byId[inst.i]||{};return (RORD[d.r||'C']||0)*10+(FORD[inst.f]||0)}
-function dwellOf(inst){const r=rank(inst);return r<=1?700:r<=12?850:r<=24?1150:r<=34?1500:1900}
 function backEl(){const b=document.createElement('div');b.className='cardback';return b}
-function startReel(pulled){
- const stg=$('#stg');stg.style.width='min(94vw,620px)';const old=$('#pkrays');if(old)old.remove();
- stg.innerHTML='<div class="reelwrap" id="rw"><div class="reelmark"></div><div class="reelstrip" id="rst"></div></div>';
- $('#rhint').textContent='THE REVEAL';
- const seq=pulled.slice().sort((a,b)=>rank(a)-rank(b));
- RIP.seq=seq;RIP.ri=0;RIP.flipped=0;RIP.frames=[];RIP.raf=0;RIP.pos=0;
- const strip=$('#rst');
- const FW=168,GAP=26,STEP=FW+GAP;
- RIP.step=STEP;RIP.strip=strip;
- const items=[{pull:-1},{pull:-1},{pull:-1},{pull:-1}];
- for(let k=0;k<seq.length;k++){
-  items.push({pull:k});
-  const gapAfter=(k===seq.length-1)?5:(1+(k%2?1:0));
-  for(let g=0;g<gapAfter;g++)items.push({pull:-1});
- }
- items.forEach((it,i)=>{
-  const w=document.createElement('div');w.className='rf';w.appendChild(backEl());
-  if(it.pull>=0){RIP.frames.push({el:w,x:i*STEP+FW/2})}
-  strip.appendChild(w);
- });
- if(RIP.skip){skipReelAll();return}
- rT(()=>reelLeg(0),420);
-}
-function setStrip(x){if(RIP.strip)RIP.strip.style.transform='translateX('+x+'px)'}
-function reelLeg(k){
- if(!RIP.seq)return;
- if(k>=RIP.seq.length){rT(endRip,900);return}
- RIP.ri=k;
- const fr=RIP.frames[k];if(!fr){rT(()=>reelLeg(k+1),10);return}
- const target=-fr.x;
- const fromRight=(k%2===0);
- const travel=Math.min(640,RIP.step*3.4);
- const start=fromRight?target+travel:target-travel;
- RIP.pos=start;setStrip(start);
- SFX.whoosh();
- startTicks();
- const t0=performance.now(),dur=900+k*30;
- const ease=t=>1-Math.pow(1-t,4);
- const frame=now=>{
-  if(!RIP.seq)return;
-  let p=(now-t0)/dur;if(p>=1)p=1;
-  RIP.pos=start+(target-start)*ease(p);setStrip(RIP.pos);
-  if(p<1){RIP.raf=requestAnimationFrame(frame)}
-  else{stopTicks();arrive(fr,k)}
- };
- RIP.raf=requestAnimationFrame(frame);
-}
-function startTicks(){stopTicks();RIP.tickT=setInterval(()=>SFX.tick(),120)}
-function stopTicks(){if(RIP.tickT){clearInterval(RIP.tickT);RIP.tickT=0}}
-function tween(a,b,dur,fn){
- const t0=performance.now();
- const step=now=>{let p=(now-t0)/dur;if(p>=1)p=1;fn(a+(b-a)*p);if(p<1)requestAnimationFrame(step)};
- requestAnimationFrame(step);
-}
-function arrive(fr,k){
- const inst=RIP.seq[k];
- fr.el.classList.add('flipped');fr.el.innerHTML='';
- fr.el.appendChild(cardEl(inst,S.byId[inst.i],{big:true}));
- revealFx(inst,fr.el);
- RIP.flipped++;
- const dwell=RIP.skip?120:dwellOf(inst);
- const back=RIP.step*.5,dir=(k%2===0)?-1:1;
- const from=RIP.pos;
- rT(()=>tween(from,from+dir*back,280,t2=>setStrip(t2)),60);
- rT(()=>reelLeg(k+1),dwell+330);
-}
-function skipReelAll(){
- stopTicks();if(RIP.raf)cancelAnimationFrame(RIP.raf);RIP.raf=0;
- RIP.timers.forEach(clearTimeout);RIP.timers=[];
- RIP.seq.forEach((inst,k)=>{
-  const fr=RIP.frames[k];if(!fr)return;
-  fr.el.classList.add('flipped');fr.el.innerHTML='';
-  fr.el.appendChild(cardEl(inst,S.byId[inst.i],{big:true}));
- });
- RIP.ri=RIP.seq.length;RIP.flipped=RIP.seq.length;
- const best=RIP.seq.length-1;
- rT(()=>{if(RIP.frames[best])setStrip(-RIP.frames[best].x)},60);
- rT(endRip,850);
-}
 function stampTag(t){const el=document.createElement('div');el.className='stamp';el.textContent=t;return el}
 function shake(){document.body.classList.add('shk');setTimeout(()=>document.body.classList.remove('shk'),460)}
 function revealFx(inst,w){
@@ -1656,15 +1605,99 @@ function revealFx(inst,w){
  if(rar!=='L'&&(inst.f==='LIM'||inst.f==='GOLD')){SFX.fanfare();confetti(50);flash('rgba(255,214,120,.35)');w.appendChild(stampTag(FINLBL[inst.f].toUpperCase()))}
  else if(inst.f==='NEON')flash('rgba(35,240,200,.3)');
 }
-function endRip(){
- if($('#donerip'))return;
+/* ---- the reveal: every card full size, swipe left and right ---- */
+function startReveal(pulled){
+ const stg=$('#stg');stg.style.width='min(96vw,780px)';stg.style.height='min(72vh,600px)';stg.style.maxWidth='none';
+ const old=$('#pkrays');if(old)old.remove();
+ const seq=pulled.slice().sort((a,b)=>rank(a)-rank(b));
+ RIP.seq=seq;RIP.seen=0;RIP.cur=-1;RIP.dragOn=false;RIP.dragMoved=0;
+ stg.innerHTML='<button class="revnav" id="rvp" aria-label="previous card">&larr;</button>'
+  +'<div class="revscroll" id="rvs"></div>'
+  +'<button class="revnav" id="rvn" aria-label="next card">&rarr;</button>';
+ const rvs=$('#rvs');
+ seq.forEach((inst,k)=>{
+  const cell=document.createElement('div');cell.className='rvc';
+  const fl=document.createElement('div');fl.className='rvflip';
+  const front=document.createElement('div');front.className='rvface';front.appendChild(backEl());
+  const back=document.createElement('div');back.className='rvface rvb';
+  back.appendChild(cardEl(inst,S.byId[inst.i],{big:true}));
+  fl.appendChild(front);fl.appendChild(back);cell.appendChild(fl);
+  cell.onclick=()=>flipCard(k);
+  rvs.appendChild(cell);
+ });
+ $('#rvp').onclick=()=>stepRev(-1);$('#rvn').onclick=()=>stepRev(1);
+ rvs.addEventListener('scroll',onRevScroll);
+ rvs.addEventListener('pointerdown',e=>{RIP.dragOn=true;RIP.dragX=e.clientX;RIP.dragS=rvs.scrollLeft;RIP.dragMoved=0});
+ rvs.addEventListener('pointermove',e=>{if(!RIP.dragOn)return;const dx=e.clientX-RIP.dragX;RIP.dragMoved=Math.max(RIP.dragMoved,Math.abs(dx));rvs.scrollLeft=RIP.dragS-dx});
+ window.addEventListener('pointerup',()=>{RIP.dragOn=false});
+ rvs.addEventListener('click',e=>{if(RIP.dragMoved>8){e.stopPropagation();e.preventDefault();RIP.dragMoved=0}},true);
  const rip=$('#rip');
- const best=pulled_best();
- const bar=document.createElement('div');bar.style.cssText='position:relative;z-index:5;background:var(--paper);border:2px solid var(--ink);padding:10px 18px;box-shadow:4px 4px 0 rgba(0,0,0,.4);text-align:center;max-width:88vw';
- bar.innerHTML='<b>'+best.msg+'</b><div style="margin-top:8px"><button class="btn red" id="donerip">To the binder</button></div>';
+ const bar=document.createElement('div');bar.className='revbar';
+ bar.innerHTML='<span class="revcount" id="revcount"></span><b>'+pulled_best().msg+'</b><div style="margin-top:8px"><button class="btn red" id="donerip">To the binder</button></div>';
  rip.appendChild(bar);
- $('#donerip').onclick=()=>{rip.classList.remove('on');rip.innerHTML='';S.ripping=false;renderViews();show('binder');SFX.click()};
+ $('#donerip').onclick=finishRip;
+ $('#rhint').textContent='SWIPE THE CARDS \u00B7 TAP ONE TO FLIP';
+ if(RIP.skip){RIP.cur=seq.length-1;revealAll();centerOn(seq.length-1,false);return}
+ rT(()=>{centerOn(0,false);flipCard(0)},420);
 }
+function cellCenter(k){const rvs=$('#rvs');if(!rvs)return 0;const c=rvs.children[k];if(!c)return 0;return c.offsetLeft-(rvs.clientWidth-c.offsetWidth)/2}
+function centerOn(k,smooth){const rvs=$('#rvs');if(!rvs||!rvs.children[k])return;RIP.cur=k;rvs.scrollTo({left:cellCenter(k),behavior:smooth===false?'auto':'smooth'});markCell(k)}
+function stepRev(d){const n=RIP.seq?RIP.seq.length:0;if(!n)return;centerOn(Math.min(n-1,Math.max(0,(RIP.cur<0?0:RIP.cur)+d)))}
+function markCell(k){const rvs=$('#rvs');if(!rvs)return;[].forEach.call(rvs.children,(c,i)=>c.classList.toggle('hot',i===k));const rc=$('#revcount');if(rc)rc.textContent=(k+1)+' / '+RIP.seq.length}
+function flipCard(k){
+ const rvs=$('#rvs');const c=rvs&&rvs.children[k];if(!c||c.classList.contains('flipped'))return;
+ c.classList.add('flipped');RIP.seen++;
+ const inst=RIP.seq[k];const back=c.querySelector('.rvb');
+ revealFx(inst,back);
+}
+function onRevScroll(){
+ if(RIP._st)clearTimeout(RIP._st);
+ RIP._st=setTimeout(()=>{
+  const rvs=$('#rvs');if(!rvs)return;
+  const mid=rvs.scrollLeft+rvs.clientWidth/2;let best=0,bd=1e9;
+  [].forEach.call(rvs.children,(c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
+  if(best!==RIP.cur){RIP.cur=best;markCell(best);if(!rvs.children[best].classList.contains('flipped'))flipCard(best)}
+ },70);
+}
+function revealAll(){const rvs=$('#rvs');if(!rvs)return;[].forEach.call(rvs.children,c=>c.classList.add('flipped'));RIP.seen=RIP.seq.length}
+function finishRip(){
+ const rip=$('#rip');rip.classList.remove('on');rip.innerHTML='';S.ripping=false;renderViews();show('binder');SFX.click();
+}
+/* ---- the pack browser: scroll the shelf, pick a pack ---- */
+function packBrowser(){
+ if(S.ripping)return;
+ const rip=$('#rip');
+ rip.innerHTML='<button class="ripskip" id="pbclose">close \u00D7</button><div class="ripstage" id="stg" style="width:min(96vw,780px);height:min(70vh,580px);max-width:none;flex-direction:column;gap:10px"></div><div class="riphint" id="rhint">SCROLL THROUGH THE SHELF \u00B7 PICK A PACK</div>';
+ rip.classList.add('on');
+ const defs=[
+  {k:'std',name:'Fresh Pack',sub:'FRESH PRINT \u00B7 SET 01',big:'HITS',bg:'linear-gradient(160deg,#B9482F,#8E3320 60%,#B9482F)',top:'repeating-linear-gradient(90deg,#8E3320 0 8px,#B9482F 8px 16px)',cost:PACKCOST,btn:'Rip one',cls:'btn teal',desc:'5 cards. Every card unique, every copy numbered. One Foil-or-better, minimum.'},
+  {k:'crate',name:'The Crate',sub:'DEEP STOCK \u00B7 SET 01',big:'CRATE',bg:'linear-gradient(160deg,#4A3A2A,#2E211A 60%,#4A3A2A)',top:'repeating-linear-gradient(90deg,#3A2E22 0 8px,#5A4632 8px 16px)',cost:CRATECOST,btn:'Crack it',cls:'btn red',desc:'6 cards. Better odds across the board, a guaranteed Foil-or-better, and Prisms and Golds that actually show up.'},
+  {k:'vault',name:'The Vault',sub:'THE RESERVE \u00B7 SET 01',big:'VAULT',bg:'linear-gradient(160deg,#123A34,#0B241F 60%,#123A34)',top:'repeating-linear-gradient(90deg,#0E2E28 0 8px,#1B4A40 8px 16px)',cost:VAULTCOST,btn:'Unlock it',cls:'btn gold',desc:'6 cards from the rare bins only, every one Rare tier or better, a guaranteed Prism-or-better finish, and a real shot at Neon and Limited.'}
+ ];
+ const row=document.createElement('div');row.className='pbrow';
+ defs.forEach(p=>{
+  const c=document.createElement('div');c.className='pbcell';
+  c.innerHTML='<div class="pbart"><div style="position:absolute;inset:0;background:'+p.bg+'"></div><div style="position:absolute;left:-2px;right:-2px;top:-2px;height:34px;border-bottom:2px solid var(--ink);background:'+p.top+'"></div><div style="position:absolute;top:48px;left:0;right:0;text-align:center;color:var(--mustard);font-weight:700;font-size:9px;letter-spacing:.3em">'+p.sub+'</div><div style="position:absolute;top:72px;left:0;right:0;text-align:center;color:var(--paper);font-family:Anton;font-size:44px;letter-spacing:.08em;text-shadow:3px 3px 0 rgba(0,0,0,.35)">'+p.big+'</div></div>'
+   +'<h4>'+p.name+'</h4><p class="small">'+p.desc+'</p><div class="pbprice">'+money(p.cost)+'</div>'
+   +'<button class="'+p.cls+'" '+(S.me.credit<p.cost?'disabled':'')+' data-k="'+p.k+'">'+p.btn+'</button>';
+  row.appendChild(c);
+ });
+ $('#stg').appendChild(row);
+ row.addEventListener('scroll',()=>{
+  if(row._st)clearTimeout(row._st);
+  row._st=setTimeout(()=>{
+   const mid=row.scrollLeft+row.clientWidth/2;let best=0,bd=1e9;
+   [].forEach.call(row.children,(c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
+   [].forEach.call(row.children,(c,i)=>c.classList.toggle('hot',i===best));
+  },70);
+ });
+ centerRow(row,0);
+ row.querySelectorAll('button[data-k]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.k;closePb();buyPack(k)});
+ $('#pbclose').onclick=closePb;
+ SFX.drawer();
+}
+function closePb(){const rip=$('#rip');rip.classList.remove('on');rip.innerHTML='';SFX.click()}
+function centerRow(row,k){const c=row.children[k];if(!c)return;row.scrollTo({left:c.offsetLeft-(row.clientWidth-c.offsetWidth)/2,behavior:'auto'});[].forEach.call(row.children,(x,i)=>x.classList.toggle('hot',i===k))}
 function pulled_best(){
  let best=null;S.lastPull.forEach(c=>{if(!best||rank(c)>rank(best))best=c});
  if(!best)return{msg:'Cards are in the binder.'};
@@ -1688,32 +1721,57 @@ async function renderAdmin(){
   +'<div class="adsearch"><input id="adq" placeholder="Find a collector" autocomplete="off"><button class="btn small" id="adqb">Search</button></div>'
   +'<div class="adtable" id="adlist"><div class="adrhead"><span>Collector</span><span>Credit</span><span>Cards</span><span>LIM</span><span>Luck</span><span>Pity L / N</span></div>'
   +j.users.map(u=>'<button class="adrow" data-n="'+esc(u.name)+'"><span class="adn">'+esc(u.name)+'</span><span>&cent;'+adfmt(u.credit)+'</span><span>'+adfmt(u.cards)+'</span><span>'+adfmt(u.lim||0)+'</span><span>'+u.luck+'</span><span>'+(u.pitL||0)+' / '+(u.pitN||0)+'</span></button>').join('')
-  +'</div><div id="aded"></div>';
+  +'</div>';
   const wire=()=>{$('#adlist').querySelectorAll('.adrow').forEach(b=>b.onclick=()=>adminEdit(b.dataset.n))};wire();
   const filt=()=>{const q=($('#adq').value||'').toLowerCase().trim();$('#adlist').querySelectorAll('.adrow').forEach(b=>{const hit=!q||b.dataset.n.toLowerCase().includes(q);b.style.display=hit?'':'none'})};
   $('#adqb').onclick=filt;
   $('#adq').oninput=filt;
  }catch(e){el.innerHTML+='<p class="small">'+esc(e.message)+'</p>'}
 }
-async function adminEdit(name){
+function adminEdit(name){
  const u=(S.adUsers||[]).find(x=>x.name===name);if(!u)return;
- const ed=$('#aded');if(!ed)return;
- ed.innerHTML='<div class="adedit"><div class="aded-head"><h4>'+esc(name)+'</h4><button class="btn small" id="adclose">Close</button></div>'
-  +'<p class="small aded-note">credit &cent;'+adfmt(u.credit)+' &middot; luck '+u.luck+' &middot; pity L '+(u.pitL||0)+' / N '+(u.pitN||0)+'</p>'
+ const list=$('#adlist');if(!list)return;
+ let row=null;[].forEach.call(list.querySelectorAll('.adrow'),r=>{if(r.dataset.n===name)row=r});
+ if(!row)return;
+ if(ADOPEN===name){ADOPEN=null;const p=list.querySelector('.adpanel');if(p)p.remove();row.classList.remove('open');SFX.click();return}
+ const old=list.querySelector('.adpanel');if(old)old.remove();
+ [].forEach.call(list.querySelectorAll('.adrow.open'),r=>r.classList.remove('open'));
+ ADOPEN=name;row.classList.add('open');
+ const pan=document.createElement('div');pan.className='adpanel';row.after(pan);
+ pan.innerHTML='<div class="adedit" style="margin-top:0;box-shadow:none"><div style="display:flex;align-items:center;justify-content:space-between"><h4 style="margin:0">'+esc(name)+'</h4><button class="btn small" id="adclose">Close</button></div>'
+  +'<p class="small aded-note" id="adnote">credit \u0026cent;'+adfmt(u.credit)+' \u0026middot; luck '+u.luck+' \u0026middot; pity L '+(u.pitL||0)+' / N '+(u.pitN||0)+'</p>'
   +'<div class="row"><label class="small">Credit</label><input id="adc" type="number" value="'+u.credit+'" style="width:120px"><button class="btn small teal" id="adcs">Set credit</button></div>'
   +'<div class="row"><label class="small">Luck</label><input id="adl" type="number" step="0.1" value="'+u.luck+'" style="width:120px"><button class="btn small teal" id="adls">Set luck</button></div>'
   +'<div class="row"><label class="small">Grant card</label><select id="adcard">'+S.cards.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(c=>'<option value="'+c.id+'">'+esc(c.n)+'</option>').join('')+'</select><select id="adfin">'+FINS.map(f=>'<option>'+f+'</option>').join('')+'</select><button class="btn small red" id="adgr">Grant</button></div>'
   +'<div class="row adcards" id="adcards"><span class="small">Loading cards...</span></div></div>';
- const cards=await api('/api/admin/user?name='+encodeURIComponent(name));
- const cl=$('#adcards');
- cl.innerHTML='<span class="small">'+(cards.col.cards.length)+' cards: </span>'+cards.col.cards.slice(0,80).map(c=>'<button class="btn small" data-uid="'+c.uid+'" style="margin:2px">'+esc(S.byId[c.i]?S.byId[c.i].n:c.i)+' &middot; '+FINLBL[c.f]+' #'+String(c.n).padStart(3,'0')+' &times;</button>').join('');
- cl.querySelectorAll('button[data-uid]').forEach(b=>b.onclick=async()=>{
-  try{await api('/api/admin/edit','POST',{name:name,remove:b.dataset.uid});toast('Removed.');adminEdit(name)}catch(e){toast(e.message)}});
- $('#adcs').onclick=async()=>{try{await api('/api/admin/edit','POST',{name:name,credit:+$('#adc').value});toast('Credit set.');renderAdmin()}catch(e){toast(e.message)}};
- $('#adls').onclick=async()=>{try{await api('/api/admin/edit','POST',{name:name,luck:+$('#adl').value});toast('Luck set.');renderAdmin()}catch(e){toast(e.message)}};
- $('#adgr').onclick=async()=>{try{const j=await api('/api/admin/edit','POST',{name:name,add:{i:$('#adcard').value,f:$('#adfin').value}});toast('Granted.');adminEdit(name)}catch(e){toast(e.message)}};
- $('#adclose').onclick=()=>{ed.innerHTML='';SFX.click()};
+ $('#adclose').onclick=()=>{ADOPEN=null;pan.remove();row.classList.remove('open');SFX.click()};
+ loadAdCards(name);
+ $('#adcs').onclick=async()=>{try{await api('/api/admin/edit','POST',{name:name,credit:+$('#adc').value});toast('Credit set.');adRefresh(name)}catch(e){toast(e.message)}};
+ $('#adls').onclick=async()=>{try{await api('/api/admin/edit','POST',{name:name,luck:+$('#adl').value});toast('Luck set.');adRefresh(name)}catch(e){toast(e.message)}};
+ $('#adgr').onclick=async()=>{try{await api('/api/admin/edit','POST',{name:name,add:{i:$('#adcard').value,f:$('#adfin').value}});toast('Granted.');adRefresh(name,true)}catch(e){toast(e.message)}};
+ pan.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
+async function loadAdCards(name){
+ try{
+  const cards=await api('/api/admin/user?name='+encodeURIComponent(name));
+  const cl=$('#adcards');if(!cl)return;
+  cl.innerHTML='<span class="small">'+(cards.col.cards.length)+' cards: </span>'+cards.col.cards.slice(0,80).map(c=>'<button class="btn small" data-uid="'+c.uid+'" style="margin:2px">'+esc(S.byId[c.i]?S.byId[c.i].n:c.i)+' &middot; '+FINLBL[c.f]+' #'+String(c.n).padStart(3,'0')+' &times;</button>').join('');
+  cl.querySelectorAll('button[data-uid]').forEach(b=>b.onclick=async()=>{
+   try{await api('/api/admin/edit','POST',{name:name,remove:b.dataset.uid});toast('Removed.');adRefresh(name,true)}catch(e){toast(e.message)}});
+ }catch(e){const cl=$('#adcards');if(cl)cl.innerHTML='<span class="small">'+esc(e.message)+'</span>'}
+}
+async function adRefresh(name,alsoCards){
+ try{
+  const j=await api('/api/admin/panel');S.adUsers=j.users;
+  const list=$('#adlist');if(!list)return;
+  const u=j.users.find(x=>x.name===name);
+  let row=null;[].forEach.call(list.querySelectorAll('.adrow'),r=>{if(r.dataset.n===name)row=r});
+  if(row&&u){row.children[1].innerHTML='\u0026cent;'+adfmt(u.credit);row.children[2].textContent=adfmt(u.cards);row.children[3].textContent=adfmt(u.lim||0);row.children[4].textContent=u.luck;row.children[5].textContent=(u.pitL||0)+' / '+(u.pitN||0)}
+  const note=$('#adnote');if(note&&u)note.textContent='credit \u0026cent;'+adfmt(u.credit)+' \u0026middot; luck '+u.luck+' \u0026middot; pity L '+(u.pitL||0)+' / N '+(u.pitN||0);
+  if(alsoCards)await loadAdCards(name);
+ }catch(e){toast(e.message)}
+}
+let ADOPEN=null;
 /* ---- download the game as one file (blob first, plain link as fallback) ---- */
 function dlGame(ev){
  const url=(API?API:'')+'/download';
