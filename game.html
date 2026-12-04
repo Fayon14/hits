@@ -80,6 +80,19 @@ button{font-family:inherit}
 .card .ctype{font:700 calc(var(--cw,168px)*.041) 'Space Mono',monospace;color:var(--el,#B98A2F);letter-spacing:.06em;white-space:nowrap;padding-top:calc(var(--cw,168px)*.008)}
 .card .ccost{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--paper);border:2px solid var(--ink);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 rgba(30,27,22,.4)}
 .card .cabo{background:#FCF8ED;border:1px solid rgba(30,27,22,.38);border-radius:4px;padding:calc(var(--cw,168px)*.013) calc(var(--cw,168px)*.026);margin:calc(var(--cw,168px)*.015) 0}
+.card .cabo em{display:block;font-style:normal;font:700 calc(var(--cw,168px)*.031) 'Space Mono',monospace;letter-spacing:.1em;color:#8D8374;margin-bottom:1px}
+.card .cabo b{font-family:Anton;font-size:calc(var(--cw,168px)*.049);letter-spacing:.02em;color:var(--el,#B98A2F);margin-right:calc(var(--cw,168px)*.02);text-transform:uppercase}
+.card .cabo span{font-size:calc(var(--cw,168px)*.043);line-height:1.25;color:#3A342A;display:block;max-height:calc(var(--cw,168px)*.112);overflow:hidden}
+.card .crow2{display:flex;align-items:center;gap:4px}
+.card .cst{font:700 calc(var(--cw,168px)*.041) 'Space Mono',monospace;background:var(--ink);color:var(--paper);padding:1px calc(var(--cw,168px)*.02);border-radius:3px;white-space:nowrap}
+.card .cserial{margin-left:auto;font:700 calc(var(--cw,168px)*.038) 'Space Mono',monospace;letter-spacing:.02em;opacity:.7;white-space:nowrap}
+.card .chp{position:absolute;right:calc(var(--cw,168px)*.035);top:calc(var(--cw,168px)*.028);display:flex;align-items:center;gap:3px;background:#FFFDF6;border:1.5px solid var(--ink);border-radius:99px;padding:calc(var(--cw,168px)*.008) calc(var(--cw,168px)*.03);box-shadow:1.5px 1.5px 0 rgba(30,27,22,.35);z-index:6}
+.card .chp svg{width:calc(var(--cw,168px)*.075);height:calc(var(--cw,168px)*.075)}
+.card .chp i{font-style:normal;font:700 calc(var(--cw,168px)*.036) 'Space Mono',monospace;color:#8D8374}
+.card .chp b{font-family:Anton;font-size:calc(var(--cw,168px)*.085);color:var(--ink);line-height:1}
+.card .cfin{position:absolute;right:calc(var(--cw,168px)*.035);top:calc(var(--cw,168px)*.145);font-size:calc(var(--cw,168px)*.048);font-weight:700;padding:1px 5px;border:1.5px solid var(--ink);background:var(--paper);transform:rotate(3deg);z-index:6}
+.card.mini .cabo span,.card.mini .cabo em{display:none}
+.card.mini .cabo{padding:2px 4px;margin:2px 0}
 /* grading slab: graded cards live in a sealed plastic case with a label */
 .slab{position:relative;display:inline-flex;flex-direction:column;gap:5px;padding:7px;border-radius:11px;background-color:rgba(213,225,231,.22);background-image:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 38%,rgba(255,255,255,.03) 65%,rgba(255,255,255,.3));border:2px solid rgba(30,27,22,.35);box-shadow:5px 6px 0 rgba(30,27,22,.3),inset 0 0 0 1px rgba(255,255,255,.55)}
 .slab::after{content:"";position:absolute;inset:0;border-radius:9px;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.65) 46%,rgba(255,255,255,.12) 53%,transparent 60%)}
