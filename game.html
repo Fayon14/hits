@@ -294,7 +294,7 @@ button.adrow:hover{background:rgba(185,72,47,.09)}
 .adedit select{max-width:260px;border:2px solid var(--ink);padding:6px;font:inherit;background:var(--paper)}
 .adcards{display:flex;flex-wrap:wrap;gap:6px}
 /* ---- reveal carousel ---- */
-.revscroll{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1 1 auto;min-width:0;align-items:center;padding:8px 14vw 14px;scrollbar-width:none;cursor:grab}
+.revscroll{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;flex:1 1 auto;min-width:0;align-items:center;padding:8px 14vw 14px;scrollbar-width:none;cursor:grab}
 .revscroll::-webkit-scrollbar{display:none}
 .rvc{flex:0 0 auto;scroll-snap-align:center;perspective:1100px;opacity:.55;transform:scale(.94);transition:opacity .25s,transform .25s}
 .rvc.hot{opacity:1;transform:scale(1)}
@@ -308,7 +308,7 @@ button.adrow:hover{background:rgba(185,72,47,.09)}
 .revbar{position:relative;z-index:5;background:var(--paper);border:2px solid var(--ink);padding:10px 18px;box-shadow:4px 4px 0 rgba(0,0,0,.4);text-align:center;max-width:88vw}
 .revcount{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;opacity:.65;margin-bottom:2px}
 /* ---- pack browser ---- */
-.pbrow{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1 1 auto;min-width:0;align-items:stretch;padding:8px 10vw 14px;scrollbar-width:none}
+.pbrow{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;flex:1 1 auto;min-height:0;align-items:stretch;padding:8px 10vw 14px;scrollbar-width:none}
 .pbrow::-webkit-scrollbar{display:none}
 .pbcell{flex:0 0 auto;scroll-snap-align:center;width:min(74vw,320px);background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.4);padding:14px;text-align:center;opacity:.55;transform:scale(.95);transition:opacity .25s,transform .25s;display:flex;flex-direction:column;justify-content:space-between}
 .pbcell.hot{opacity:1;transform:scale(1)}
