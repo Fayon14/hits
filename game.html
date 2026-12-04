@@ -278,7 +278,7 @@ summary{font-weight:700;cursor:pointer;font-size:13px;text-transform:uppercase;l
 .oddsgrid th{background:rgba(30,27,22,.08);font-weight:800}
 .btn.gold{background:#E8B84B;color:#1E1B16}
 .btn.gold:hover{background:#F2CA66}
-.reelwrap{position:relative;overflow:hidden;height:262px;margin:10px auto 0;max-width:96vw;border-top:2px dashed var(--ink);border-bottom:2px dashed var(--ink);background:linear-gradient(180deg,rgba(30,27,22,.08),rgba(30,27,22,0) 35%,rgba(30,27,22,.08))}
+.reelwrap{position:relative;overflow:hidden;height:262px;margin:10px auto 0;width:100%;border-top:2px dashed var(--ink);border-bottom:2px dashed var(--ink);background:linear-gradient(180deg,rgba(30,27,22,.08),rgba(30,27,22,0) 35%,rgba(30,27,22,.08))}
 .reelmark{position:absolute;left:50%;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--red);z-index:6;box-shadow:0 0 12px rgba(185,72,47,.6)}
 .reelstrip{position:absolute;left:50%;top:50%;display:flex;gap:26px;align-items:center;will-change:transform}
 .rf{flex:0 0 auto;width:168px;display:flex;justify-content:center;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
@@ -1565,7 +1565,7 @@ function rank(inst){const d=S.byId[inst.i]||{};return (RORD[d.r||'C']||0)*10+(FO
 function dwellOf(inst){const r=rank(inst);return r<=1?700:r<=12?850:r<=24?1150:r<=34?1500:1900}
 function backEl(){const b=document.createElement('div');b.className='cardback';return b}
 function startReel(pulled){
- const stg=$('#stg');const old=$('#pkrays');if(old)old.remove();
+ const stg=$('#stg');stg.style.width='min(94vw,620px)';const old=$('#pkrays');if(old)old.remove();
  stg.innerHTML='<div class="reelwrap" id="rw"><div class="reelmark"></div><div class="reelstrip" id="rst"></div></div>';
  $('#rhint').textContent='THE REVEAL';
  const seq=pulled.slice().sort((a,b)=>rank(a)-rank(b));
@@ -1657,6 +1657,7 @@ function revealFx(inst,w){
  else if(inst.f==='NEON')flash('rgba(35,240,200,.3)');
 }
 function endRip(){
+ if($('#donerip'))return;
  const rip=$('#rip');
  const best=pulled_best();
  const bar=document.createElement('div');bar.style.cssText='position:relative;z-index:5;background:var(--paper);border:2px solid var(--ink);padding:10px 18px;box-shadow:4px 4px 0 rgba(0,0,0,.4);text-align:center;max-width:88vw';
