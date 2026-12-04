@@ -316,9 +316,14 @@ function cardArt(def,inst,opts){
  const rot2=['rotate(-3 50 60)','rotate(0 50 60)','translate(0,-2)','rotate(2 50 60)'][f.pose%4];
  body+='<ellipse cx="50" cy="95" rx="19" ry="3.6" fill="'+INK+'" opacity=".15"/>';
  body+='<g transform="'+rot2+'"><g transform="translate(48 58) scale(1.1) translate(-48 -58)"><g transform="'+flipT+'">'+f.svg+'</g></g></g>';
+ const hue=((def.si*37)%29)-14, sat=(1+((def.si%7)-3)*.035).toFixed(3), bri=(1+((def.si%5)-2)*.022).toFixed(3);
+ const tint='hue-rotate('+hue+'deg) saturate('+sat+') brightness('+bri+')';
+ body+='<g style="filter:'+tint+'">';
  body+=acc3(48+f.hd[0],56+f.hd[1],f.hd[2],A.x,P[2],INK);
  body+=prop3(48+20+R()*4-2,56+f.hd[1]+11,A.t,P[2],INK,PPR);
  body+=detail3(A,R,P,INK,PPR,f);
+ if(rar==='E'||rar==='L'){for(let i=0;i<(rar==='L'?5:3);i++){const sx=10+R()*80,sy=20+R()*80,ss=1.2+R()*1.8;body+='<path d="M'+sx.toFixed(1)+' '+(sy-ss).toFixed(1)+' L'+(sx+ss*.32).toFixed(1)+' '+(sy-ss*.32).toFixed(1)+' L'+sx.toFixed(1)+' '+sy+' L'+(sx+ss*.32).toFixed(1)+' '+(sy+ss*.32).toFixed(1)+' L'+sx.toFixed(1)+' '+(sy+ss).toFixed(1)+' L'+(sx-ss*.32).toFixed(1)+' '+(sy+ss*.32).toFixed(1)+' L'+sx.toFixed(1)+' '+sy+' L'+(sx-ss*.32).toFixed(1)+' '+(sy-ss*.32).toFixed(1)+' Z" fill="'+rc+'" opacity=".5"/>';}}
+ body+='</g>';
  let dots='';for(let i=0;i<36;i++)dots+='<circle cx="'+(4+R()*92).toFixed(1)+'" cy="'+(4+R()*132).toFixed(1)+'" r="'+(0.4+R()*.9).toFixed(2)+'" fill="'+INK+'" opacity="'+(.04+R()*.08).toFixed(2)+'"/>';
  let sheen='';
  if(holo){const ang=(def.si*47)%180;sheen='<defs><linearGradient id="fg'+uid+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="140" gradientTransform="rotate('+ang+' 50 70)"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".42" stop-color="#BFE8FF" stop-opacity=".55"/><stop offset=".5" stop-color="#F3D9FF" stop-opacity=".7"/><stop offset=".58" stop-color="#FFF3C4" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><rect width="100" height="140" fill="url(#fg'+uid+')" opacity=".22"/>';}
