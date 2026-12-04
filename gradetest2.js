@@ -1,0 +1,24 @@
+const puppeteer=require('puppeteer-core');const chromium=require('@sparticuz/chromium');
+const click=async(p,sel)=>{const ok=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return 'missing:'+s;e.click();return null},sel);if(ok)throw new Error(ok)};
+(async()=>{
+ const b=await puppeteer.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:'shell',defaultViewport:{width:430,height:900}});
+ const p=await b.newPage();
+ const errs=[];p.on('pageerror',e=>errs.push('PAGE:'+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE:'+m.text())});
+ await p.goto('https://hits.fayon14.workers.dev',{waitUntil:'networkidle2'});
+ await p.evaluate(t=>localStorage.setItem('hits_auth',JSON.stringify({name:'grtestx1',token:t,sec:'x'})),process.env.GTOK);
+ await p.reload({waitUntil:'networkidle2'});
+ await new Promise(r=>setTimeout(r,1500));
+ const st=await p.evaluate(()=>({view:document.querySelector('#app')?Array.from(document.querySelectorAll('#app>div')).map(d=>d.className).join('|'):'no app',auth:!!localStorage.getItem('hits_auth')}));
+ console.log('views:',st.view,'auth:',st.auth);
+ await click(p,"[data-v='binder']");await new Promise(r=>setTimeout(r,900));
+ const pk=await p.evaluate(()=>{const pks=document.querySelectorAll('.pocket');if(!pks.length)return 'no pockets';const sl=pks[0].querySelector('.slab');const cd=pks[0].querySelector('.card');return 'pockets:'+pks.length+' slab:'+(sl?'y':'n')+' card:'+(cd?'y':'n')});
+ console.log('binder:',pk);
+ const opened=await p.evaluate(()=>{const sl=document.querySelector('.pocket .slab')||document.querySelector('.pocket .card')||document.querySelector('.pocket');if(!sl)return 'nothing to click';sl.click();return 'clicked:'+sl.className});
+ console.log(opened);
+ await new Promise(r=>setTimeout(r,1000));
+ const md=await p.evaluate(()=>{const m=document.querySelector('#modal');return {on:m?m.classList.contains('on'):'no #modal',btn:!!document.querySelector('#grd'),txt:m?m.querySelector('.box').textContent.slice(0,150):''}});
+ console.log('modal:',JSON.stringify(md));
+ await p.screenshot({path:'shot_grademodal.png'});
+ console.log('errors:',JSON.stringify(errs));
+ await b.close();
+})().catch(e=>{console.error('FATAL',e.message);process.exit(1)});

@@ -1,0 +1,30 @@
+const puppeteer=require('puppeteer-core');const chromium=require('@sparticuz/chromium');
+(async()=>{
+ const fs=require('fs');
+ const b0=await puppeteer.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:'shell'});
+ const p0=await b0.newPage();
+ const b64=await p0.evaluate(async()=>{const r=await fetch('/download');const b=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})});
+ fs.writeFileSync('/workspace/hits/dlnew.html',Buffer.from(b64.split(',')[1],'base64'));
+ await b0.close();
+ console.log('grabbed live bytes:',fs.statSync('/workspace/hits/dlnew.html').size);
+ const b=await puppeteer.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:'shell',defaultViewport:{width:390,height:844}});
+ const p=await b.newPage();
+ const errs=[];p.on('pageerror',e=>errs.push('PAGE:'+e.message));
+ p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE:'+m.text().slice(0,160))});
+ p.on('requestfailed',r=>errs.push('REQFAIL:'+r.url().slice(0,90)+' :: '+(r.failure()&&r.failure().errorText)));
+ const got=await p.goto('https://hits.fayon14.workers.dev/download',{waitUntil:'domcontentloaded'}).catch(e=>'aborted');
+ console.log('download fetch:',got);
+ await new Promise(r=>setTimeout(r,1500));
+ await p.goto('file:///workspace/hits/dlnew.html',{waitUntil:'networkidle2'});
+ await new Promise(r=>setTimeout(r,1500));
+ // what did the client resolve API to?
+ const api=await p.evaluate(async()=>{try{return await APIS}catch(e){return 'APIS ERR'}});
+ console.log('resolved API:',JSON.stringify(api));
+ await p.type('#un','locfile1');await p.type('#pw','testpass44');
+ await p.evaluate(()=>{document.querySelector('#log').click()});
+ await new Promise(r=>setTimeout(r,2500));
+ const toast=await p.evaluate(()=>{const t=document.querySelector('#toast');return t?t.textContent:'no toast'});
+ const tag=await p.evaluate(()=>{const t=document.querySelector('.tag');return t?t.textContent:'?'});
+ console.log('toast:',toast,'| credit tag:',tag);
+ console.log('errors:',JSON.stringify(errs.slice(0,8)));
+ await b.close()})().catch(e=>{console.error('FATAL',e.message);process.exit(1)});
